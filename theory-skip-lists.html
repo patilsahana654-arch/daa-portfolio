@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Skip Lists — DAA Portfolio</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap');
+:root{--bg:#FAF8F3;--mist:#EFEBFA;--lav:#E3DCF7;--powder:#DCE9F6;--peri:#9AA5E0;--violet:#4F4393;--text:#26233A;--muted:#6B6683}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Lato,'Segoe UI',Arial,sans-serif}
+a{color:var(--violet);text-decoration-color:var(--peri);text-underline-offset:3px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.95);border-bottom:1px solid var(--lav)}
+header.top .in{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+header.top .brand{font:700 18px 'Playfair Display',Georgia,serif;color:var(--violet);text-decoration:none;margin-right:auto}
+header.top nav a{text-decoration:none;font-weight:700;font-size:14px;color:var(--text);padding:6px 10px;border-radius:8px}
+header.top nav a.on,header.top nav a:hover{background:var(--lav);color:var(--violet)}
+.hero{background:linear-gradient(135deg,var(--mist) 0%,var(--lav) 55%,var(--powder) 100%);border-bottom:1px solid var(--lav)}
+.hero .in{max-width:1080px;margin:0 auto;padding:44px 24px 36px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px}.crumb a{color:var(--muted)}
+h1{font:700 40px/1.15 'Playfair Display',Georgia,serif;margin:0 0 10px;color:var(--text)}
+.hero p.lead{font-size:18px;max-width:760px;margin:0;color:#3d3955}
+main{max-width:1080px;margin:0 auto;padding:28px 24px 64px}
+h2{font:700 26px/1.25 'Playfair Display',Georgia,serif;color:var(--violet);margin:42px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--lav)}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--violet);color:#fff;font:700 16px/1 Lato,sans-serif;margin-right:10px;vertical-align:4px}
+h2{scroll-margin-top:70px}
+h3{font:700 19px 'Playfair Display',Georgia,serif;margin:24px 0 8px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:14.5px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--lav)}
+th{background:var(--violet);color:#fff;text-align:left;padding:9px 12px;font-weight:700}
+td{padding:8px 12px;border-top:1px solid var(--mist);vertical-align:top}
+tr:nth-child(even) td{background:#FCFBFF}
+pre{background:#1F1C33;color:#ECE8FF;border-radius:12px;padding:18px 20px;overflow:auto;font:13.5px/1.55 'Roboto Mono',Consolas,monospace;margin:14px 0}
+code{font-family:'Roboto Mono',Consolas,monospace;font-size:.92em}
+p code,li code,td code{background:var(--mist);padding:1px 6px;border-radius:5px;color:var(--violet)}
+.formula{background:var(--powder);border-left:4px solid var(--violet);padding:12px 18px;border-radius:8px;margin:14px 0;font:15px 'Roboto Mono',Consolas,monospace}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:18px 0}
+.card{display:block;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:18px 18px 16px;text-decoration:none;color:var(--text);transition:.15s}
+.card:hover{border-color:var(--peri);box-shadow:0 6px 18px rgba(79,67,147,.12);transform:translateY(-2px)}
+.card .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--peri)}
+.card .t{font:700 19px/1.25 'Playfair Display',Georgia,serif;margin:4px 0 6px;color:var(--violet)}
+.card .d{font-size:14px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pass{background:#D7EFE7;color:#22695A}.fail{background:#F6D5D4;color:#9A2F2C}
+figure{margin:18px 0;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:10px}
+figure img{width:100%;display:block;border-radius:8px}
+figcaption{font-size:13px;color:var(--muted);padding:6px 6px 2px}
+.toc{background:var(--mist);border-radius:14px;padding:14px 20px;margin:6px 0 8px;font-size:14.5px}
+.toc ol{margin:6px 0 0;columns:2;padding-left:20px}
+.related{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-block;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px}
+.btn.ghost{background:#fff;color:var(--violet);border:1px solid var(--peri)}
+footer{border-top:1px solid var(--lav);color:var(--muted);font-size:13px}
+footer .in{max-width:1080px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.placeholder{background:#FFF4D6;border:1px dashed #C9822B;color:#7A4D12;padding:1px 8px;border-radius:6px;font-weight:700}
+</style></head><body>
+<header class="top"><div class="in"><a class="brand" href="index.html">RollNo_Name · DAA Portfolio</a><nav><a href="index.html" class="">Home</a><a href="theory.html" class="on">Theory</a><a href="lab.html" class="">Laboratory</a><a href="references.html" class="">References</a></nav></div></header>
+<section class="hero"><div class="in"><div class="crumb"><a href="index.html">Home</a> / <a href="theory.html">Theory</a></div><h1>Skip Lists</h1></div></section>
+<main><div class="related" style="margin-top:0"><a class="btn ghost" href="theory.html">← Theory Hub</a><a class="btn" href="lab-skip-lists.html">Related lab: implementation →</a></div><figure><img src="diagrams/skip_list_levels.png" alt="Diagram — Skip Lists"><figcaption>Diagram — Skip Lists</figcaption></figure>
+<h2>1. Definition and structure</h2>
+<p>A <b>skip list</b> (Pugh, 1990) is a probabilistic data structure for an ordered set that supports search, insertion and deletion in <b>expected O(log n)</b> time. It is a hierarchy of sorted linked lists:</p>
+<ul>
+<li><b>Level 0</b> is an ordinary sorted linked list holding every key.</li>
+<li>Each higher level is an "express lane" holding a random subset of the keys of the level below.</li>
+<li>A <b>header</b> (sentinel) node has a forward pointer for every level; each node stores its key and an array <code>next[0 … level]</code> of <b>forward pointers</b>.</li>
+</ul>
+
+<h2>2. Levels and probabilistic promotion</h2>
+<p>When a key is inserted, its level is chosen by coin flipping: start at level 0 and keep promoting with probability <b>p</b> (usually ½) until a flip fails or <b>MAX_LEVEL</b> is reached.</p>
+<pre><code>randomLevel():
+    lvl = 0
+    while random() &lt; p and lvl &lt; MAX_LEVEL: lvl = lvl + 1
+    return lvl</code></pre>
+<p>So P(level ≥ i) = p<sup>i</sup>: about n/2 keys reach level 1, n/4 level 2, and so on. The expected highest level is about log<sub>1/p</sub> n. MAX_LEVEL is chosen ≈ log<sub>1/p</sub> N for the largest expected N (16 for about 65,000 keys with p = ½).</p>
+
+<h2>3. Search, insertion and deletion</h2>
+<pre><code>Search(key):
+    x = header
+    for i = level down to 0:
+        while x.next[i] ≠ NIL and x.next[i].key &lt; key: x = x.next[i]   // move right
+        // drop down one level
+    x = x.next[0]
+    return (x ≠ NIL and x.key = key)
+
+Insert(key):
+    search as above, recording update[i] = last node visited on level i
+    if key already present: return
+    lvl = randomLevel(); if lvl &gt; level: update[level+1 .. lvl] = header; level = lvl
+    create node x with lvl+1 pointers
+    for i = 0 to lvl: x.next[i] = update[i].next[i]; update[i].next[i] = x
+
+Delete(key):
+    search, recording update[i]
+    if x.key = key:
+        for i = 0 to level: if update[i].next[i] = x: update[i].next[i] = x.next[i]
+        free x; while level &gt; 0 and header.next[level] = NIL: level = level − 1</code></pre>
+
+<h2>4. Worked example</h2>
+<p>Keys 3, 6, 7, 9, 12, 19, 17, 26, 21, 25 inserted (levels drawn by the random generator in the lab program): 21 reached level 2; 19 and 25 reached level 1.</p>
+<table><tr><th>Level</th><th>List</th></tr>
+<tr><td>2</td><td>head → 21 → NIL</td></tr>
+<tr><td>1</td><td>head → 19 → 21 → 25 → NIL</td></tr>
+<tr><td>0</td><td>head → 3 → 6 → 7 → 9 → 12 → 17 → 19 → 21 → 25 → 26 → NIL</td></tr></table>
+<p><b>Search 19:</b> level 2 — next is 21 ≥ 19, drop. Level 1 — next is 19, not &lt; 19, drop. Level 0 — move right past 3, 6, 7, 9, 12, 17 (6 moves); next is 19 → found. <b>Delete 19:</b> update[0] = 17, update[1] = head; unlink 19 at both levels.</p>
+
+<h2>5. Expected and worst-case complexity</h2>
+<table><tr><th>Operation</th><th>Expected</th><th>Worst case</th></tr>
+<tr><td>Search</td><td>O(log n)</td><td>O(n)</td></tr>
+<tr><td>Insert</td><td>O(log n)</td><td>O(n)</td></tr>
+<tr><td>Delete</td><td>O(log n)</td><td>O(n)</td></tr>
+<tr><td>Space</td><td>O(n) — about n/(1−p) = 2n pointers</td><td>O(n · MAX_LEVEL)</td></tr></table>
+<p><b>Why O(log n) expected:</b> trace the search path backwards from the target. At each step the path either came from the left or from above. A node was promoted (path goes up) with probability p, so the expected number of horizontal steps per level is (1−p)/p = 1 for p = ½. With about log<sub>1/p</sub> n levels, the expected path length is O(log n). The worst case (every key at the same level, or all coin flips unlucky) gives a plain linked list, O(n), but its probability is vanishingly small, and the bound does not depend on the input order — only on the coin flips.</p>
+
+<h2>6. Advantages and limitations</h2>
+<table><tr><th>Advantages</th><th>Limitations</th></tr>
+<tr><td>Much simpler to implement than balanced trees — no rotations or rebalancing cases.<br>Insertion/deletion only change local pointers, which suits concurrent (lock-free) implementations (Java's ConcurrentSkipListMap, Redis sorted sets, LevelDB/RocksDB memtables).<br>Ordered traversal and range queries are a walk along level 0.</td>
+<td>Only probabilistic guarantees; worst case O(n).<br>More memory per key (about 2 pointers on average plus the level array).<br>Poor cache locality — pointer chasing is slower in practice than array- or tree-based structures (see the lab measurements).<br>Needs a good random number generator.</td></tr></table>
+
+<h2>7. Comparison with balanced search trees</h2>
+<table><tr><th>Feature</th><th>Skip list</th><th>AVL / Red-black tree</th></tr>
+<tr><td>Search / insert / delete</td><td>O(log n) expected</td><td>O(log n) worst case</td></tr>
+<tr><td>Balance mechanism</td><td>Random levels</td><td>Rotations + height/colour rules</td></tr>
+<tr><td>Implementation effort</td><td>Low</td><td>High (many cases)</td></tr>
+<tr><td>Memory per key</td><td>key + ~2 pointers (expected)</td><td>key + 2 child pointers + balance info (+ parent)</td></tr>
+<tr><td>Concurrency</td><td>Easy (local updates)</td><td>Hard (rotations touch many nodes)</td></tr>
+<tr><td>Deterministic guarantee</td><td>No</td><td>Yes</td></tr></table>
+<div class="related"><a class="btn ghost" href="theory.html">← Theory Hub</a><a class="btn" href="lab-skip-lists.html">Related lab: implementation →</a><a class="btn ghost" href="references.html">References</a></div></main>
+<footer><div class="in"><span>Design and Analysis of Algorithms · Semester III · <span class="placeholder">RollNo_Name</span></span><span><a href="index.html">Home</a> · <a href="theory.html">Theory</a> · <a href="lab.html">Laboratory</a> · <a href="references.html">References</a></span></div></footer>
+</body></html>

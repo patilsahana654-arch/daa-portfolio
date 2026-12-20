@@ -1,0 +1,264 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boyer–Moore String Matching — DAA Portfolio</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap');
+:root{--bg:#FAF8F3;--mist:#EFEBFA;--lav:#E3DCF7;--powder:#DCE9F6;--peri:#9AA5E0;--violet:#4F4393;--text:#26233A;--muted:#6B6683}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Lato,'Segoe UI',Arial,sans-serif}
+a{color:var(--violet);text-decoration-color:var(--peri);text-underline-offset:3px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.95);border-bottom:1px solid var(--lav)}
+header.top .in{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+header.top .brand{font:700 18px 'Playfair Display',Georgia,serif;color:var(--violet);text-decoration:none;margin-right:auto}
+header.top nav a{text-decoration:none;font-weight:700;font-size:14px;color:var(--text);padding:6px 10px;border-radius:8px}
+header.top nav a.on,header.top nav a:hover{background:var(--lav);color:var(--violet)}
+.hero{background:linear-gradient(135deg,var(--mist) 0%,var(--lav) 55%,var(--powder) 100%);border-bottom:1px solid var(--lav)}
+.hero .in{max-width:1080px;margin:0 auto;padding:44px 24px 36px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px}.crumb a{color:var(--muted)}
+h1{font:700 40px/1.15 'Playfair Display',Georgia,serif;margin:0 0 10px;color:var(--text)}
+.hero p.lead{font-size:18px;max-width:760px;margin:0;color:#3d3955}
+main{max-width:1080px;margin:0 auto;padding:28px 24px 64px}
+h2{font:700 26px/1.25 'Playfair Display',Georgia,serif;color:var(--violet);margin:42px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--lav)}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--violet);color:#fff;font:700 16px/1 Lato,sans-serif;margin-right:10px;vertical-align:4px}
+h2{scroll-margin-top:70px}
+h3{font:700 19px 'Playfair Display',Georgia,serif;margin:24px 0 8px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:14.5px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--lav)}
+th{background:var(--violet);color:#fff;text-align:left;padding:9px 12px;font-weight:700}
+td{padding:8px 12px;border-top:1px solid var(--mist);vertical-align:top}
+tr:nth-child(even) td{background:#FCFBFF}
+pre{background:#1F1C33;color:#ECE8FF;border-radius:12px;padding:18px 20px;overflow:auto;font:13.5px/1.55 'Roboto Mono',Consolas,monospace;margin:14px 0}
+code{font-family:'Roboto Mono',Consolas,monospace;font-size:.92em}
+p code,li code,td code{background:var(--mist);padding:1px 6px;border-radius:5px;color:var(--violet)}
+.formula{background:var(--powder);border-left:4px solid var(--violet);padding:12px 18px;border-radius:8px;margin:14px 0;font:15px 'Roboto Mono',Consolas,monospace}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:18px 0}
+.card{display:block;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:18px 18px 16px;text-decoration:none;color:var(--text);transition:.15s}
+.card:hover{border-color:var(--peri);box-shadow:0 6px 18px rgba(79,67,147,.12);transform:translateY(-2px)}
+.card .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--peri)}
+.card .t{font:700 19px/1.25 'Playfair Display',Georgia,serif;margin:4px 0 6px;color:var(--violet)}
+.card .d{font-size:14px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pass{background:#D7EFE7;color:#22695A}.fail{background:#F6D5D4;color:#9A2F2C}
+figure{margin:18px 0;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:10px}
+figure img{width:100%;display:block;border-radius:8px}
+figcaption{font-size:13px;color:var(--muted);padding:6px 6px 2px}
+.toc{background:var(--mist);border-radius:14px;padding:14px 20px;margin:6px 0 8px;font-size:14.5px}
+.toc ol{margin:6px 0 0;columns:2;padding-left:20px}
+.related{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-block;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px}
+.btn.ghost{background:#fff;color:var(--violet);border:1px solid var(--peri)}
+footer{border-top:1px solid var(--lav);color:var(--muted);font-size:13px}
+footer .in{max-width:1080px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.placeholder{background:#FFF4D6;border:1px dashed #C9822B;color:#7A4D12;padding:1px 8px;border-radius:6px;font-weight:700}
+</style></head><body>
+<header class="top"><div class="in"><a class="brand" href="index.html">RollNo_Name · DAA Portfolio</a><nav><a href="index.html" class="">Home</a><a href="theory.html" class="">Theory</a><a href="lab.html" class="on">Laboratory</a><a href="references.html" class="">References</a></nav></div></header>
+<section class="hero"><div class="in"><div class="crumb"><a href="index.html">Home</a> / <a href="lab.html">Laboratory</a></div><h1>Boyer–Moore String Matching</h1></div></section>
+<main><div class="related" style="margin-top:0"><a class="btn ghost" href="lab.html">← Laboratory Hub</a><a class="btn" href="theory-boyer-moore.html">Related theory →</a></div><div class="toc"><b>On this page</b><ol><li><a href="#s1">Problem Definition</a></li><li><a href="#s2">Algorithm / Pseudocode</a></li><li><a href="#s3">Program Implementation</a></li><li><a href="#s4">Sample Input and Output</a></li><li><a href="#s5">Dry Run / Execution Trace</a></li><li><a href="#s6">Test Cases</a></li><li><a href="#s7">Time Complexity</a></li><li><a href="#s8">Space Complexity</a></li><li><a href="#s9">Performance Observation</a></li><li><a href="#s10">Comparison with Alternative Approach</a></li><li><a href="#s11">Conclusion</a></li></ol></div><h2 id="s1"><span class="num">1</span>Problem Definition</h2><p>Find <b>all</b> occurrences of a pattern P (length m) in a text T (length n) using the Boyer–Moore algorithm with both the <b>bad-character</b> and <b>good-suffix</b> heuristics, and compare with brute-force matching.</p>
+<ul><li><b>Input:</b> line 1 = text, line 2 = pattern (any 8-bit characters, including spaces).</li>
+<li><b>Output:</b> the preprocessing tables, a shift-by-shift trace, every starting index where P occurs, and the number of character comparisons for both algorithms.</li>
+<li><b>Special cases:</b> empty pattern → matches at every position 0 … n (convention); pattern longer than text → no match; overlapping matches are all reported.</li>
+<li><b>Objective:</b> show how preprocessing (space) buys large forward jumps (time).</li></ul><h2 id="s2"><span class="num">2</span>Algorithm / Pseudocode</h2><pre><code>BAD-CHAR(P):  last[c] ← −1 for all 256 characters;  for i = 0..m−1: last[P[i]] ← i
+
+GOOD-SUFFIX(P):                          // shift[j]: slide when P[j..m−1] matched
+    shift[0..m] ← 0;  i ← m;  j ← m + 1;  border[i] ← j
+    while i &gt; 0:                         // case 1: matched suffix occurs again
+        while j ≤ m and P[i−1] ≠ P[j−1]:
+            if shift[j] = 0: shift[j] ← j − i
+            j ← border[j]
+        i ← i − 1;  j ← j − 1;  border[i] ← j
+    j ← border[0]
+    for i = 0..m:                         // case 2: only a prefix matches
+        if shift[i] = 0: shift[i] ← j
+        if i = j: j ← border[j]
+
+BOYER-MOORE(T, P):
+    if m = 0: return 0..n;   if m &gt; n: return none
+    s ← 0
+    while s ≤ n − m:
+        j ← m − 1
+        while j ≥ 0 and P[j] = T[s+j]: j ← j − 1          // right to left
+        if j &lt; 0: report s;  s ← s + shift[0]
+        else:     s ← s + max(shift[j+1], j − last[T[s+j]])</code></pre>
+<p><b>Bad-character preprocessing</b> records the rightmost position of each character in P (Θ(m + 256)). <b>Good-suffix preprocessing</b> computes, for every possible matched suffix, the smallest safe shift using the border array (Θ(m)). Since the good-suffix shift is always ≥ 1, the algorithm always moves forward even when the bad-character shift is negative.</p><h2 id="s3"><span class="num">3</span>Program Implementation</h2><p>Complete program (C++17, 154 lines). Compile: <code>g++ -std=c++17 -O2 -o boyer_moore boyer_moore.cpp</code>. Run: <code>./boyer_moore &lt; input.txt</code>, <code>./boyer_moore --test</code>, <code>./boyer_moore --bench</code>.</p><p><a class="btn ghost" href="code/boyer_moore.cpp" download>Download boyer_moore.cpp</a></p><pre><code>// Boyer-Moore string matching with bad-character AND good-suffix heuristics (C++17)
+// Compared with brute-force matching.
+// Usage:
+//   ./boyer_moore          line 1 = text, line 2 = pattern
+//   ./boyer_moore --test   run built-in test cases
+//   ./boyer_moore --bench  print CSV: text_length,pattern_length,matches,brute_ms,bm_ms,brute_comparisons,bm_comparisons
+#include &lt;bits/stdc++.h&gt;
+using namespace std;
+
+// Bad-character table: last[c] = last index of character c in the pattern, or -1.
+vector&lt;int&gt; badCharTable(const string&amp; p) {
+    vector&lt;int&gt; last(256, -1);
+    for (int i = 0; i &lt; (int)p.size(); i++) last[(unsigned char)p[i]] = i;
+    return last;
+}
+
+// Good-suffix table (strong rule). shift[j] = how far to slide when a mismatch
+// happens at pattern index j-1 (i.e. p[j..m-1] matched). Built from border positions.
+vector&lt;int&gt; goodSuffixTable(const string&amp; p) {
+    int m = p.size();
+    vector&lt;int&gt; shift(m + 1, 0), border(m + 1, 0);
+    // Case 1: the matched suffix occurs elsewhere in p, preceded by a different character
+    int i = m, j = m + 1; border[i] = j;
+    while (i &gt; 0) {
+        while (j &lt;= m &amp;&amp; p[i - 1] != p[j - 1]) {
+            if (shift[j] == 0) shift[j] = j - i;
+            j = border[j];
+        }
+        i--; j--; border[i] = j;
+    }
+    // Case 2: only a prefix of p matches a part of the matched suffix
+    j = border[0];
+    for (i = 0; i &lt;= m; i++) {
+        if (shift[i] == 0) shift[i] = j;
+        if (i == j) j = border[j];
+    }
+    return shift;
+}
+
+// Returns all starting indices of p in t. &#x27;comparisons&#x27; counts character comparisons.
+vector&lt;int&gt; boyerMoore(const string&amp; t, const string&amp; p, long long* comparisons = nullptr,
+                       vector&lt;string&gt;* trace = nullptr) {
+    vector&lt;int&gt; res; long long cmp = 0;
+    int n = t.size(), m = p.size();
+    if (m == 0) { for (int i = 0; i &lt;= n; i++) res.push_back(i); if (comparisons) *comparisons = 0; return res; }
+    if (m &gt; n) { if (comparisons) *comparisons = 0; return res; }
+    vector&lt;int&gt; last = badCharTable(p), gs = goodSuffixTable(p);
+    int s = 0;                                            // current alignment of p in t
+    while (s &lt;= n - m) {
+        int j = m - 1;
+        while (j &gt;= 0) { cmp++; if (p[j] != t[s + j]) break; j--; }   // compare right to left
+        if (j &lt; 0) {                                      // full match
+            res.push_back(s);
+            if (trace) trace-&gt;push_back(&quot;shift=&quot; + to_string(s) + &quot; MATCH, slide by good-suffix &quot; + to_string(gs[0]));
+            s += gs[0];
+        } else {
+            int bc = j - last[(unsigned char)t[s + j]];   // bad-character shift (may be &lt;= 0)
+            int gsShift = gs[j + 1];                      // good-suffix shift
+            int step = max(bc, gsShift);
+            if (trace) trace-&gt;push_back(&quot;shift=&quot; + to_string(s) + &quot; mismatch at j=&quot; + to_string(j) +
+                &quot; (text &#x27;&quot; + string(1, t[s + j]) + &quot;&#x27; vs pattern &#x27;&quot; + string(1, p[j]) + &quot;&#x27;), bad-char=&quot; +
+                to_string(bc) + &quot;, good-suffix=&quot; + to_string(gsShift) + &quot; -&gt; slide &quot; + to_string(step));
+            s += step;
+        }
+    }
+    if (comparisons) *comparisons = cmp;
+    return res;
+}
+
+vector&lt;int&gt; bruteForce(const string&amp; t, const string&amp; p, long long* comparisons = nullptr) {
+    vector&lt;int&gt; res; long long cmp = 0;
+    int n = t.size(), m = p.size();
+    if (m == 0) { for (int i = 0; i &lt;= n; i++) res.push_back(i); if (comparisons) *comparisons = 0; return res; }
+    for (int s = 0; s + m &lt;= n; s++) {
+        int j = 0;
+        while (j &lt; m) { cmp++; if (t[s + j] != p[j]) break; j++; }
+        if (j == m) res.push_back(s);
+    }
+    if (comparisons) *comparisons = cmp;
+    return res;
+}
+
+int runTests() {
+    int pass = 0, total = 0;
+    auto check = [&amp;](const string&amp; name, const string&amp; t, const string&amp; p, vector&lt;int&gt; expected) {
+        total++;
+        vector&lt;int&gt; bm = boyerMoore(t, p), bf = bruteForce(t, p);
+        bool positionsValid = true;
+        for (int s : bm) positionsValid &amp;= (s + p.size() &lt;= t.size()) &amp;&amp; t.compare(s, p.size(), p) == 0;
+        bool ok = bm == expected &amp;&amp; bf == expected &amp;&amp; positionsValid;
+        cout &lt;&lt; &quot;Test &quot; &lt;&lt; total &lt;&lt; &quot; [&quot; &lt;&lt; name &lt;&lt; &quot;] found &quot; &lt;&lt; bm.size() &lt;&lt; &quot; match(es) : &quot; &lt;&lt; (ok ? &quot;PASS&quot; : &quot;FAIL&quot;) &lt;&lt; &quot;\n&quot;;
+        pass += ok;
+    };
+    check(&quot;single match&quot;, &quot;HERE IS A SIMPLE EXAMPLE&quot;, &quot;EXAMPLE&quot;, {17});
+    check(&quot;multiple matches&quot;, &quot;ABAAABCDABCABC&quot;, &quot;ABC&quot;, {4, 8, 11});
+    check(&quot;overlapping matches&quot;, &quot;AAAAA&quot;, &quot;AA&quot;, {0, 1, 2, 3});
+    check(&quot;no match&quot;, &quot;ABCDEFG&quot;, &quot;XYZ&quot;, {});
+    check(&quot;pattern longer than text&quot;, &quot;ABC&quot;, &quot;ABCD&quot;, {});
+    check(&quot;empty pattern (matches at every position)&quot;, &quot;AB&quot;, &quot;&quot;, {0, 1, 2});
+    check(&quot;empty text&quot;, &quot;&quot;, &quot;A&quot;, {});
+    check(&quot;pattern equals text&quot;, &quot;GCAGAGAG&quot;, &quot;GCAGAGAG&quot;, {0});
+    check(&quot;good-suffix case GCAGAGAG&quot;, &quot;GCATCGCAGAGAGTATACAGTACG&quot;, &quot;GCAGAGAG&quot;, {5});
+    check(&quot;match at very end&quot;, &quot;XXXXXXXAB&quot;, &quot;AB&quot;, {7});
+    check(&quot;single-character pattern&quot;, &quot;banana&quot;, &quot;a&quot;, {1, 3, 5});
+    // randomized differential test vs brute force on a small alphabet (many partial matches)
+    mt19937 rng(11); bool ok = true;
+    for (int it = 0; it &lt; 20000 &amp;&amp; ok; it++) {
+        int n = rng() % 40, m = rng() % 6; string t, p;
+        for (int i = 0; i &lt; n; i++) t += char(&#x27;a&#x27; + rng() % 3);
+        for (int i = 0; i &lt; m; i++) p += char(&#x27;a&#x27; + rng() % 3);
+        ok = boyerMoore(t, p) == bruteForce(t, p);
+    }
+    total++; cout &lt;&lt; &quot;Test &quot; &lt;&lt; total &lt;&lt; &quot; [20,000 random texts vs brute force] : &quot; &lt;&lt; (ok ? &quot;PASS&quot; : &quot;FAIL&quot;) &lt;&lt; &quot;\n&quot;; pass += ok;
+    cout &lt;&lt; pass &lt;&lt; &quot;/&quot; &lt;&lt; total &lt;&lt; &quot; tests passed\n&quot;;
+    return pass == total ? 0 : 1;
+}
+
+void bench() {
+    // English-like text over 26 letters + space, pattern of length 10 taken from the text
+    cout &lt;&lt; &quot;text_length,pattern_length,matches,brute_ms,bm_ms,brute_comparisons,bm_comparisons\n&quot;;
+    mt19937 rng(2025);
+    for (int n : {100000, 500000, 1000000, 2000000, 5000000, 10000000}) {
+        string t(n, &#x27; &#x27;);
+        for (auto&amp; c : t) { int r = rng() % 27; c = r == 26 ? &#x27; &#x27; : char(&#x27;a&#x27; + r); }
+        string p = t.substr(n / 2, 10);
+        long long c1, c2;
+        auto t0 = chrono::steady_clock::now(); auto r1 = bruteForce(t, p, &amp;c1);
+        auto t1 = chrono::steady_clock::now(); auto r2 = boyerMoore(t, p, &amp;c2);
+        auto t2 = chrono::steady_clock::now();
+        if (r1 != r2) { cerr &lt;&lt; &quot;mismatch\n&quot;; exit(1); }
+        cout &lt;&lt; n &lt;&lt; &quot;,&quot; &lt;&lt; p.size() &lt;&lt; &quot;,&quot; &lt;&lt; r1.size() &lt;&lt; &quot;,&quot; &lt;&lt; chrono::duration&lt;double, milli&gt;(t1 - t0).count()
+             &lt;&lt; &quot;,&quot; &lt;&lt; chrono::duration&lt;double, milli&gt;(t2 - t1).count() &lt;&lt; &quot;,&quot; &lt;&lt; c1 &lt;&lt; &quot;,&quot; &lt;&lt; c2 &lt;&lt; &quot;\n&quot;;
+    }
+}
+
+int main(int argc, char** argv) {
+    if (argc &gt; 1 &amp;&amp; string(argv[1]) == &quot;--test&quot;) return runTests();
+    if (argc &gt; 1 &amp;&amp; string(argv[1]) == &quot;--bench&quot;) { bench(); return 0; }
+    string t, p;
+    if (!getline(cin, t)) { cerr &lt;&lt; &quot;Error: missing text line\n&quot;; return 1; }
+    if (!getline(cin, p)) p = &quot;&quot;;
+    auto last = badCharTable(p); auto gs = goodSuffixTable(p);
+    cout &lt;&lt; &quot;Bad-character table (characters in pattern):&quot;;
+    set&lt;char&gt; seen(p.begin(), p.end());
+    for (char c : seen) cout &lt;&lt; &quot; &#x27;&quot; &lt;&lt; c &lt;&lt; &quot;&#x27;=&quot; &lt;&lt; last[(unsigned char)c];
+    cout &lt;&lt; &quot;  (others = -1)\nGood-suffix shift[0..&quot; &lt;&lt; p.size() &lt;&lt; &quot;]:&quot;;
+    for (int x : gs) cout &lt;&lt; &quot; &quot; &lt;&lt; x;
+    vector&lt;string&gt; trace; long long cmp;
+    auto res = boyerMoore(t, p, &amp;cmp, &amp;trace);
+    cout &lt;&lt; &quot;\nTrace:\n&quot;; for (auto&amp; s : trace) cout &lt;&lt; &quot;  &quot; &lt;&lt; s &lt;&lt; &quot;\n&quot;;
+    cout &lt;&lt; &quot;Pattern found at index(es):&quot;; if (res.empty()) cout &lt;&lt; &quot; none&quot;; for (int s : res) cout &lt;&lt; &quot; &quot; &lt;&lt; s;
+    long long bc; bruteForce(t, p, &amp;bc);
+    cout &lt;&lt; &quot;\nCharacter comparisons: Boyer-Moore = &quot; &lt;&lt; cmp &lt;&lt; &quot;, brute force = &quot; &lt;&lt; bc &lt;&lt; &quot;\n&quot;;
+}
+</code></pre><h2 id="s4"><span class="num">4</span>Sample Input and Output</h2><h3>Input (boyer_moore.txt)</h3><pre><code>GCATCGCAGAGAGTATACAGTACG
+GCAGAGAG
+</code></pre><h3>Output (produced by the program)</h3><pre><code>Bad-character table (characters in pattern): &#x27;A&#x27;=6 &#x27;C&#x27;=1 &#x27;G&#x27;=7  (others = -1)
+Good-suffix shift[0..8]: 7 7 7 7 2 7 4 7 1
+Trace:
+  shift=0 mismatch at j=7 (text &#x27;A&#x27; vs pattern &#x27;G&#x27;), bad-char=1, good-suffix=1 -&gt; slide 1
+  shift=1 mismatch at j=5 (text &#x27;C&#x27; vs pattern &#x27;G&#x27;), bad-char=4, good-suffix=4 -&gt; slide 4
+  shift=5 MATCH, slide by good-suffix 7
+  shift=12 mismatch at j=5 (text &#x27;C&#x27; vs pattern &#x27;G&#x27;), bad-char=4, good-suffix=4 -&gt; slide 4
+  shift=16 mismatch at j=6 (text &#x27;C&#x27; vs pattern &#x27;A&#x27;), bad-char=5, good-suffix=7 -&gt; slide 7
+Pattern found at index(es): 5
+Character comparisons: Boyer-Moore = 17, brute force = 30
+</code></pre><h2 id="s5"><span class="num">5</span>Dry Run / Execution Trace</h2><p>T = <code>GCATCGCAGAGAGTATACAGTACG</code> (n = 24), P = <code>GCAGAGAG</code> (m = 8).<br>
+Bad-character table: last[A] = 6, last[C] = 1, last[G] = 7, all others −1. Good-suffix shift[0 … 8] = 7 7 7 7 2 7 4 7 1.</p>
+<table><tr><th>s</th><th>Comparison (right to left)</th><th>Mismatch j</th><th>Bad-char j − last</th><th>Good-suffix shift[j+1]</th><th>Slide</th></tr>
+<tr><td>0</td><td>T[7] = A ≠ P[7] = G</td><td>7</td><td>7 − 6 = 1</td><td>shift[8] = 1</td><td>1</td></tr>
+<tr><td>1</td><td>G = G, A = A, then T[6] = C ≠ P[5] = G</td><td>5</td><td>5 − 1 = 4</td><td>shift[6] = 4</td><td>4</td></tr>
+<tr><td>5</td><td>all 8 characters equal</td><td>—</td><td>—</td><td>shift[0] = 7</td><td><b>MATCH at 5</b>, slide 7</td></tr>
+<tr><td>12</td><td>2 matches, then T[17] = C ≠ P[5] = G</td><td>5</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>16</td><td>T[23] = G = G, then T[22] = C ≠ P[6] = A</td><td>6</td><td>6 − 1 = 5</td><td>shift[7] = 7</td><td>7 → s = 23 &gt; 16, stop</td></tr></table>
+<p>Result: one occurrence at index 5. Boyer–Moore made <b>17</b> character comparisons; brute force made <b>30</b>.</p><figure><img src="diagrams/boyer_moore_shifts.png" alt="Execution diagram — Boyer–Moore String Matching"><figcaption>Execution diagram — Boyer–Moore String Matching</figcaption></figure><h2 id="s6"><span class="num">6</span>Test Cases</h2><p>Each test compares the program against an independent reference (conventional product, STL, brute force or std::set). "Actual output" is copied from the real run of <code>./boyer_moore --test</code>.</p><table><tr><th>#</th><th>Type</th><th>Input</th><th>Expected output</th><th>Actual output</th><th>Result</th></tr><tr><td>1</td><td>Normal</td><td>T="HERE IS A SIMPLE EXAMPLE", P="EXAMPLE"</td><td>[17]</td><td>found 1 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>2</td><td>Normal (multiple)</td><td>T="ABAAABCDABCABC", P="ABC"</td><td>[4, 8, 11]</td><td>found 3 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>3</td><td>Special (overlapping)</td><td>T="AAAAA", P="AA"</td><td>[0, 1, 2, 3]</td><td>found 4 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>4</td><td>Normal (absent)</td><td>T="ABCDEFG", P="XYZ"</td><td>[ ]</td><td>found 0 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>5</td><td>Edge</td><td>P longer than T: "ABC" / "ABCD"</td><td>[ ]</td><td>found 0 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>6</td><td>Edge</td><td>empty pattern, T="AB"</td><td>[0, 1, 2]</td><td>found 3 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>7</td><td>Edge</td><td>empty text, P="A"</td><td>[ ]</td><td>found 0 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>8</td><td>Boundary</td><td>P = T = "GCAGAGAG"</td><td>[0]</td><td>found 1 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>9</td><td>Normal (good-suffix)</td><td>sample input</td><td>[5]</td><td>found 1 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>10</td><td>Boundary</td><td>match at the very end: "XXXXXXXAB" / "AB"</td><td>[7]</td><td>found 1 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>11</td><td>Boundary</td><td>1-character pattern: "banana" / "a"</td><td>[1, 3, 5]</td><td>found 3 match(es)</td><td><span class="pill pass">PASS</span></td></tr><tr><td>12</td><td>Stress</td><td>20,000 random texts/patterns over {a,b,c}</td><td>identical to brute force</td><td>all runs matched the reference</td><td><span class="pill pass">PASS</span></td></tr></table><p><b>Summary from the program:</b> 12/12 tests passed</p><h2 id="s7"><span class="num">7</span>Time Complexity</h2><table><tr><th>Phase / case</th><th>Brute force</th><th>Boyer–Moore</th></tr>
+<tr><td>Preprocessing</td><td>—</td><td>Θ(m + |Σ|) (|Σ| = 256)</td></tr>
+<tr><td>Best case</td><td>Θ(n) (first character always mismatches)</td><td>Θ(n/m): every window costs 1 comparison and the pattern jumps m positions (e.g. the last pattern character never occurs in T)</td></tr>
+<tr><td>Average (random / natural text)</td><td>≈ Θ(n) — about n·(1 + 1/|Σ| + …) comparisons</td><td>sublinear, roughly Θ(n/m) for large alphabets</td></tr>
+<tr><td>Worst case</td><td>Θ(nm), e.g. T = aaa…a, P = aa…ab</td><td>Θ(nm) when reporting all matches of a highly periodic pattern (T = aⁿ, P = aᵐ); O(n + m) with the Galil rule (not implemented)</td></tr></table>
+<p>Why the good suffix matters: on T = aⁿ, P = baaa…a the bad-character rule alone gives shift ≤ 1 every time (Θ(nm)), but the good-suffix rule shifts the pattern by m after each window.</p><h2 id="s8"><span class="num">8</span>Space Complexity</h2><p>Bad-character table: Θ(|Σ|) = 256 integers. Good-suffix and border arrays: Θ(m). <b>Auxiliary space Θ(m + |Σ|)</b>, plus the output list of match positions (up to n + 1). Brute force needs O(1) auxiliary space — Boyer–Moore trades this extra memory for speed.</p><h2 id="s9"><span class="num">9</span>Performance Observation</h2><h3>Benchmarking methodology</h3><p>Random texts of n = 100,000 … 10,000,000 characters over 27 symbols (a–z and space) were generated with a fixed seed; the pattern was the 10 characters starting in the middle of the text (so at least one match exists). Both algorithms found all matches (results checked to be identical), and the programs counted character comparisons as well as time. Timing: <code>std::chrono::steady_clock</code>, <code>./boyer_moore --bench</code>, g++ -O2, Intel Xeon 2.10 GHz.</p><h3>Observation table (measured)</h3><table><tr><th>text length</th><th>pattern length</th><th>matches</th><th>brute ms</th><th>bm ms</th><th>brute comparisons</th><th>bm comparisons</th></tr><tr><td>100,000</td><td>10</td><td>1</td><td>0.175</td><td>0.077</td><td>103,925</td><td>11,825</td></tr><tr><td>500,000</td><td>10</td><td>1</td><td>0.830</td><td>0.318</td><td>519,195</td><td>59,795</td></tr><tr><td>1,000,000</td><td>10</td><td>1</td><td>1.837</td><td>0.732</td><td>1,038,737</td><td>124,851</td></tr><tr><td>2,000,000</td><td>10</td><td>1</td><td>3.332</td><td>1.472</td><td>2,076,734</td><td>244,402</td></tr><tr><td>5,000,000</td><td>10</td><td>1</td><td>10.225</td><td>3.653</td><td>5,192,661</td><td>602,349</td></tr><tr><td>10,000,000</td><td>10</td><td>1</td><td>20.308</td><td>7.360</td><td>10,383,870</td><td>1,247,810</td></tr></table><p class="muted">Times in milliseconds. Raw data: boyer_moore_benchmark.csv</p><figure><img src="graphs/boyer_moore_performance.png" alt="Running time vs input size — Boyer–Moore String Matching (measured)"><figcaption>Running time vs input size — Boyer–Moore String Matching (measured)</figcaption></figure><h3>Observations</h3><ul><li>Both algorithms are linear in n here, but <b>Boyer–Moore was about 2.3–2.8× faster</b> (10 million characters: 7.4 ms vs 20.3 ms).</li>
+<li>The comparison counts show the real difference: brute force made <b>1.04 comparisons per text character</b>, while Boyer–Moore made only <b>0.12</b> — about 8.3× fewer (10.4 million vs 1.25 million for n = 10⁷), close to n/m because most windows end after one comparison and jump almost m = 10 positions.</li>
+<li>The time gain (2.8×) is smaller than the comparison gain (8.3×) because each Boyer–Moore step does more work (two table look-ups and a max) and brute force's simple forward scan is very cache- and branch-friendly.</li>
+<li>Longer patterns would increase Boyer–Moore's advantage, since the maximum jump is m.</li></ul><h2 id="s10"><span class="num">10</span>Comparison with Alternative Approach</h2><table><tr><th>Algorithm</th><th>Approach</th><th>Time complexity</th><th>Space complexity</th><th>Advantages</th><th>Limitations</th></tr><tr><td>Brute force</td><td>Try every shift, left to right</td><td>Θ(nm) worst, ≈Θ(n) average</td><td>O(1)</td><td>Trivial; no preprocessing; fine for short texts</td><td>No skipping; quadratic worst case</td></tr><tr><td>Boyer–Moore (bad-char + good-suffix)</td><td>Right-to-left, precomputed jumps</td><td>Θ(n/m) best, sublinear average, Θ(nm) worst for all matches</td><td>Θ(m + |Σ|)</td><td>8× fewer comparisons, 2.8× faster here; better with long patterns</td><td>Complex preprocessing; weak on tiny alphabets with short patterns</td></tr><tr><td>Horspool</td><td>Bad-character only (on last window char)</td><td>Θ(nm) worst, sublinear average</td><td>Θ(|Σ|)</td><td>Simple and fast in practice</td><td>No good-suffix protection</td></tr><tr><td>KMP</td><td>Left-to-right with failure function</td><td>Θ(n + m) always</td><td>Θ(m)</td><td>Guaranteed linear; never moves back in text</td><td>Examines every text character (no sublinear behaviour)</td></tr></table><h2 id="s11"><span class="num">11</span>Conclusion</h2><p>I implemented Boyer–Moore string matching with both the bad-character table and the strong good-suffix table (built from borders), and compared it with brute force. The program reports all occurrences, including overlapping ones, and handles empty patterns, empty texts and patterns longer than the text. All 12 tests passed, including 20,000 random cases checked against brute force with every reported position verified. On 10-million-character texts Boyer–Moore made 8 times fewer comparisons and ran almost 3 times faster, demonstrating the space–time trade-off: a small amount of preprocessing lets the algorithm skip most of the text.</p><div class="related"><a class="btn ghost" href="lab.html">← Laboratory Hub</a><a class="btn" href="theory-boyer-moore.html">Related theory →</a><a class="btn ghost" href="references.html">References</a></div></main>
+<footer><div class="in"><span>Design and Analysis of Algorithms · Semester III · <span class="placeholder">RollNo_Name</span></span><span><a href="index.html">Home</a> · <a href="theory.html">Theory</a> · <a href="lab.html">Laboratory</a> · <a href="references.html">References</a></span></div></footer>
+</body></html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Boyer–Moore String Matching — DAA Portfolio</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap');
+:root{--bg:#FAF8F3;--mist:#EFEBFA;--lav:#E3DCF7;--powder:#DCE9F6;--peri:#9AA5E0;--violet:#4F4393;--text:#26233A;--muted:#6B6683}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Lato,'Segoe UI',Arial,sans-serif}
+a{color:var(--violet);text-decoration-color:var(--peri);text-underline-offset:3px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.95);border-bottom:1px solid var(--lav)}
+header.top .in{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+header.top .brand{font:700 18px 'Playfair Display',Georgia,serif;color:var(--violet);text-decoration:none;margin-right:auto}
+header.top nav a{text-decoration:none;font-weight:700;font-size:14px;color:var(--text);padding:6px 10px;border-radius:8px}
+header.top nav a.on,header.top nav a:hover{background:var(--lav);color:var(--violet)}
+.hero{background:linear-gradient(135deg,var(--mist) 0%,var(--lav) 55%,var(--powder) 100%);border-bottom:1px solid var(--lav)}
+.hero .in{max-width:1080px;margin:0 auto;padding:44px 24px 36px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px}.crumb a{color:var(--muted)}
+h1{font:700 40px/1.15 'Playfair Display',Georgia,serif;margin:0 0 10px;color:var(--text)}
+.hero p.lead{font-size:18px;max-width:760px;margin:0;color:#3d3955}
+main{max-width:1080px;margin:0 auto;padding:28px 24px 64px}
+h2{font:700 26px/1.25 'Playfair Display',Georgia,serif;color:var(--violet);margin:42px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--lav)}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--violet);color:#fff;font:700 16px/1 Lato,sans-serif;margin-right:10px;vertical-align:4px}
+h2{scroll-margin-top:70px}
+h3{font:700 19px 'Playfair Display',Georgia,serif;margin:24px 0 8px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:14.5px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--lav)}
+th{background:var(--violet);color:#fff;text-align:left;padding:9px 12px;font-weight:700}
+td{padding:8px 12px;border-top:1px solid var(--mist);vertical-align:top}
+tr:nth-child(even) td{background:#FCFBFF}
+pre{background:#1F1C33;color:#ECE8FF;border-radius:12px;padding:18px 20px;overflow:auto;font:13.5px/1.55 'Roboto Mono',Consolas,monospace;margin:14px 0}
+code{font-family:'Roboto Mono',Consolas,monospace;font-size:.92em}
+p code,li code,td code{background:var(--mist);padding:1px 6px;border-radius:5px;color:var(--violet)}
+.formula{background:var(--powder);border-left:4px solid var(--violet);padding:12px 18px;border-radius:8px;margin:14px 0;font:15px 'Roboto Mono',Consolas,monospace}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:18px 0}
+.card{display:block;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:18px 18px 16px;text-decoration:none;color:var(--text);transition:.15s}
+.card:hover{border-color:var(--peri);box-shadow:0 6px 18px rgba(79,67,147,.12);transform:translateY(-2px)}
+.card .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--peri)}
+.card .t{font:700 19px/1.25 'Playfair Display',Georgia,serif;margin:4px 0 6px;color:var(--violet)}
+.card .d{font-size:14px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pass{background:#D7EFE7;color:#22695A}.fail{background:#F6D5D4;color:#9A2F2C}
+figure{margin:18px 0;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:10px}
+figure img{width:100%;display:block;border-radius:8px}
+figcaption{font-size:13px;color:var(--muted);padding:6px 6px 2px}
+.toc{background:var(--mist);border-radius:14px;padding:14px 20px;margin:6px 0 8px;font-size:14.5px}
+.toc ol{margin:6px 0 0;columns:2;padding-left:20px}
+.related{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-block;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px}
+.btn.ghost{background:#fff;color:var(--violet);border:1px solid var(--peri)}
+footer{border-top:1px solid var(--lav);color:var(--muted);font-size:13px}
+footer .in{max-width:1080px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.placeholder{background:#FFF4D6;border:1px dashed #C9822B;color:#7A4D12;padding:1px 8px;border-radius:6px;font-weight:700}
+</style></head><body>
+<header class="top"><div class="in"><a class="brand" href="index.html">RollNo_Name · DAA Portfolio</a><nav><a href="index.html" class="">Home</a><a href="theory.html" class="on">Theory</a><a href="lab.html" class="">Laboratory</a><a href="references.html" class="">References</a></nav></div></header>
+<section class="hero"><div class="in"><div class="crumb"><a href="index.html">Home</a> / <a href="theory.html">Theory</a></div><h1>Boyer–Moore String Matching</h1></div></section>
+<main><div class="related" style="margin-top:0"><a class="btn ghost" href="theory.html">← Theory Hub</a><a class="btn" href="lab-boyer-moore.html">Related lab: implementation →</a></div><figure><img src="diagrams/boyer_moore_shifts.png" alt="Diagram — Boyer–Moore String Matching"><figcaption>Diagram — Boyer–Moore String Matching</figcaption></figure>
+<h2>1. The string matching problem</h2>
+<p>Given a <b>text</b> T[0 … n−1] and a <b>pattern</b> P[0 … m−1] over an alphabet Σ, find every shift s (0 ≤ s ≤ n − m) such that T[s … s+m−1] = P.</p>
+
+<h2>2. Brute-force method</h2>
+<p>Try every shift s = 0 … n − m and compare P with the text left to right until a mismatch. Worst case (e.g. T = aaaa…a, P = aa…ab): (n − m + 1)·m comparisons = <b>Θ(nm)</b>. On random natural-language text it averages Θ(n) because mismatches come quickly, but it never skips any alignment.</p>
+
+<h2>3. Boyer–Moore idea</h2>
+<p>Compare the pattern with the text <b>right to left</b>. When a mismatch occurs, use what was learned to <b>slide the pattern forward by more than one position</b>. Two heuristics give two candidate shifts; the algorithm takes the larger. This is a classic <b>space–time trade-off</b>: precomputed tables (Θ(m + |Σ|) space) buy large jumps.</p>
+
+<h2>4. Bad-character heuristic</h2>
+<p>Let the mismatch happen at pattern index j against text character c = T[s + j]. Precompute <code>last[c]</code> = index of the rightmost occurrence of c in P (−1 if absent). Slide so that this occurrence lines up with c:</p>
+<div class="formula">bad-character shift = j − last[c] &nbsp;&nbsp;(if this is ≤ 0, it gives no useful move)</div>
+<p>If c does not occur in P at all, the pattern jumps completely past it (shift j + 1). Example: P = GCAGAGAG → last[A] = 6, last[C] = 1, last[G] = 7, all other characters −1.</p>
+
+<h2>5. Good-suffix heuristic</h2>
+<p>Suppose the suffix u = P[j+1 … m−1] matched before the mismatch at j. Slide the pattern to the nearest position where:</p>
+<ol><li>another occurrence of u in P lines up with the matched text, preceded by a character different from P[j] (strong rule), or</li>
+<li>if none exists, the longest prefix of P that is also a suffix of u lines up with the end of the matched text.</li></ol>
+<p>The table <code>shift[j+1]</code> is precomputed in Θ(m) time using <b>border</b> positions (a border is a substring that is both a proper prefix and a suffix). For P = GCAGAGAG the program computes shift[0 … 8] = 7 7 7 7 2 7 4 7 1.</p>
+
+<h2>6. Combined algorithm</h2>
+<pre><code>Boyer-Moore(T, P):
+    preprocess last[] and goodSuffix[]
+    s = 0
+    while s ≤ n − m:
+        j = m − 1
+        while j ≥ 0 and P[j] = T[s + j]: j = j − 1      // right to left
+        if j &lt; 0:
+            report match at s
+            s = s + goodSuffix[0]
+        else:
+            s = s + max(goodSuffix[j + 1], j − last[T[s + j]])</code></pre>
+
+<h2>7. Worked example</h2>
+<p>T = GCATCGCAGAGAGTATACAGTACG, P = GCAGAGAG (m = 8).</p>
+<table><tr><th>Shift s</th><th>What happens</th><th>Bad-char</th><th>Good-suffix</th><th>Slide</th></tr>
+<tr><td>0</td><td>T[7] = A vs P[7] = G mismatch at j = 7</td><td>7 − 6 = 1</td><td>1</td><td>1</td></tr>
+<tr><td>1</td><td>"AG" matched; T[6] = C vs P[5] = G at j = 5</td><td>5 − 1 = 4</td><td>4</td><td>4</td></tr>
+<tr><td>5</td><td>all 8 characters match → <b>occurrence at 5</b></td><td>—</td><td>shift[0] = 7</td><td>7</td></tr>
+<tr><td>12</td><td>mismatch at j = 5 (text C)</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><td>16</td><td>mismatch at j = 6 (text C vs A)</td><td>6 − 1 = 5</td><td>7</td><td>7 → s = 23 &gt; 16, stop</td></tr></table>
+<p>Boyer–Moore made 17 character comparisons against 30 for brute force on this input.</p>
+
+<h2>8. Complexity</h2>
+<table><tr><th></th><th>Brute force</th><th>Boyer–Moore</th></tr>
+<tr><td>Preprocessing</td><td>none</td><td>Θ(m + |Σ|)</td></tr>
+<tr><td>Best case</td><td>Θ(n)</td><td>Θ(n / m) — sublinear: each window costs one comparison and a jump of m</td></tr>
+<tr><td>Typical (natural text)</td><td>≈ Θ(n)</td><td>sublinear, much less than n comparisons</td></tr>
+<tr><td>Worst case</td><td>Θ(nm)</td><td>Θ(nm) for finding all matches of a periodic pattern (e.g. P = aaa, T = aaaa…); O(n + m) with the Galil rule; O(n) to find the first match</td></tr>
+<tr><td>Extra space</td><td>O(1)</td><td>Θ(m + |Σ|)</td></tr></table>
+<p>Boyer–Moore gets faster as the pattern gets longer and the alphabet larger, since the jumps grow.</p>
+
+<h2>9. Applications</h2>
+<ul><li>"Find" in text editors and word processors; the <code>grep</code> family of tools.</li>
+<li>Intrusion detection and antivirus signature scanning.</li>
+<li>Searching DNA sequences (small alphabet — good-suffix matters most there).</li>
+<li>Plagiarism detection and log analysis.</li></ul>
+<div class="related"><a class="btn ghost" href="theory.html">← Theory Hub</a><a class="btn" href="lab-boyer-moore.html">Related lab: implementation →</a><a class="btn ghost" href="references.html">References</a></div></main>
+<footer><div class="in"><span>Design and Analysis of Algorithms · Semester III · <span class="placeholder">RollNo_Name</span></span><span><a href="index.html">Home</a> · <a href="theory.html">Theory</a> · <a href="lab.html">Laboratory</a> · <a href="references.html">References</a></span></div></footer>
+</body></html>

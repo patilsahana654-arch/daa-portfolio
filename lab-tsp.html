@@ -1,0 +1,325 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TSP using Branch and Bound — DAA Portfolio</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap');
+:root{--bg:#FAF8F3;--mist:#EFEBFA;--lav:#E3DCF7;--powder:#DCE9F6;--peri:#9AA5E0;--violet:#4F4393;--text:#26233A;--muted:#6B6683}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Lato,'Segoe UI',Arial,sans-serif}
+a{color:var(--violet);text-decoration-color:var(--peri);text-underline-offset:3px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.95);border-bottom:1px solid var(--lav)}
+header.top .in{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+header.top .brand{font:700 18px 'Playfair Display',Georgia,serif;color:var(--violet);text-decoration:none;margin-right:auto}
+header.top nav a{text-decoration:none;font-weight:700;font-size:14px;color:var(--text);padding:6px 10px;border-radius:8px}
+header.top nav a.on,header.top nav a:hover{background:var(--lav);color:var(--violet)}
+.hero{background:linear-gradient(135deg,var(--mist) 0%,var(--lav) 55%,var(--powder) 100%);border-bottom:1px solid var(--lav)}
+.hero .in{max-width:1080px;margin:0 auto;padding:44px 24px 36px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px}.crumb a{color:var(--muted)}
+h1{font:700 40px/1.15 'Playfair Display',Georgia,serif;margin:0 0 10px;color:var(--text)}
+.hero p.lead{font-size:18px;max-width:760px;margin:0;color:#3d3955}
+main{max-width:1080px;margin:0 auto;padding:28px 24px 64px}
+h2{font:700 26px/1.25 'Playfair Display',Georgia,serif;color:var(--violet);margin:42px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--lav)}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--violet);color:#fff;font:700 16px/1 Lato,sans-serif;margin-right:10px;vertical-align:4px}
+h2{scroll-margin-top:70px}
+h3{font:700 19px 'Playfair Display',Georgia,serif;margin:24px 0 8px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:14.5px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--lav)}
+th{background:var(--violet);color:#fff;text-align:left;padding:9px 12px;font-weight:700}
+td{padding:8px 12px;border-top:1px solid var(--mist);vertical-align:top}
+tr:nth-child(even) td{background:#FCFBFF}
+pre{background:#1F1C33;color:#ECE8FF;border-radius:12px;padding:18px 20px;overflow:auto;font:13.5px/1.55 'Roboto Mono',Consolas,monospace;margin:14px 0}
+code{font-family:'Roboto Mono',Consolas,monospace;font-size:.92em}
+p code,li code,td code{background:var(--mist);padding:1px 6px;border-radius:5px;color:var(--violet)}
+.formula{background:var(--powder);border-left:4px solid var(--violet);padding:12px 18px;border-radius:8px;margin:14px 0;font:15px 'Roboto Mono',Consolas,monospace}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:18px 0}
+.card{display:block;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:18px 18px 16px;text-decoration:none;color:var(--text);transition:.15s}
+.card:hover{border-color:var(--peri);box-shadow:0 6px 18px rgba(79,67,147,.12);transform:translateY(-2px)}
+.card .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--peri)}
+.card .t{font:700 19px/1.25 'Playfair Display',Georgia,serif;margin:4px 0 6px;color:var(--violet)}
+.card .d{font-size:14px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pass{background:#D7EFE7;color:#22695A}.fail{background:#F6D5D4;color:#9A2F2C}
+figure{margin:18px 0;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:10px}
+figure img{width:100%;display:block;border-radius:8px}
+figcaption{font-size:13px;color:var(--muted);padding:6px 6px 2px}
+.toc{background:var(--mist);border-radius:14px;padding:14px 20px;margin:6px 0 8px;font-size:14.5px}
+.toc ol{margin:6px 0 0;columns:2;padding-left:20px}
+.related{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-block;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px}
+.btn.ghost{background:#fff;color:var(--violet);border:1px solid var(--peri)}
+footer{border-top:1px solid var(--lav);color:var(--muted);font-size:13px}
+footer .in{max-width:1080px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.placeholder{background:#FFF4D6;border:1px dashed #C9822B;color:#7A4D12;padding:1px 8px;border-radius:6px;font-weight:700}
+</style></head><body>
+<header class="top"><div class="in"><a class="brand" href="index.html">RollNo_Name · DAA Portfolio</a><nav><a href="index.html" class="">Home</a><a href="theory.html" class="">Theory</a><a href="lab.html" class="on">Laboratory</a><a href="references.html" class="">References</a></nav></div></header>
+<section class="hero"><div class="in"><div class="crumb"><a href="index.html">Home</a> / <a href="lab.html">Laboratory</a></div><h1>TSP using Branch and Bound</h1></div></section>
+<main><div class="related" style="margin-top:0"><a class="btn ghost" href="lab.html">← Laboratory Hub</a><a class="btn" href="theory-tsp.html">Related theory →</a></div><div class="toc"><b>On this page</b><ol><li><a href="#s1">Problem Definition</a></li><li><a href="#s2">Algorithm / Pseudocode</a></li><li><a href="#s3">Program Implementation</a></li><li><a href="#s4">Sample Input and Output</a></li><li><a href="#s5">Dry Run / Execution Trace</a></li><li><a href="#s6">Test Cases</a></li><li><a href="#s7">Time Complexity</a></li><li><a href="#s8">Space Complexity</a></li><li><a href="#s9">Performance Observation</a></li><li><a href="#s10">Comparison with Alternative Approach</a></li><li><a href="#s11">Conclusion</a></li></ol></div><h2 id="s1"><span class="num">1</span>Problem Definition</h2><p>Find a minimum-cost tour that starts at city a, visits each of n cities exactly once and returns to a, using Branch and Bound, and validate the result against exhaustive search.</p>
+<ul><li><b>Input:</b> n, then the n × n cost matrix c (non-negative integers; c[i][j] = cost from i to j; may be asymmetric).</li>
+<li><b>Output:</b> the state-space tree exploration (for n ≤ 6), the optimal tour (cities named a, b, c, …), its cost, and the number of nodes generated and pruned.</li>
+<li><b>Constraints:</b> 0 ≤ n ≤ 15 (exact search is exponential). n = 0, 1, 2 are handled as special cases.</li>
+<li><b>Objective:</b> use a lower bound to prune partial tours that cannot beat the best tour found so far.</li></ul><h2 id="s2"><span class="num">2</span>Algorithm / Pseudocode</h2><pre><code>PRECOMPUTE: for each city v: min1[v], min2[v] ← two cheapest edges incident to v
+
+BOUND(path, pathCost):                   // Levitin's lower bound
+    sum ← 2 · pathCost                   // fixed edges, counted at both endpoints
+    if |path| = 1: sum ← sum + Σ_v (min1[v] + min2[v])
+    else:
+        sum ← sum + cheapest free edge at path[0] and at path[last]
+        sum ← sum + Σ_{v unvisited} (min1[v] + min2[v])
+    return ⌈sum / 2⌉
+
+BRANCH(path, pathCost):
+    if |path| = n:
+        total ← pathCost + c[last][a]
+        if total &lt; best: best ← total; bestTour ← path + [a]
+        return
+    for each unvisited city v (in order b, c, d, …):
+        lb ← BOUND(path + [v], pathCost + c[last][v])
+        if lb &lt; best: BRANCH(path + [v], pathCost + c[last][v])     // promising
+        else: prune                                                    // non-promising
+start: best ← ∞; BRANCH([a], 0)
+
+BRUTE-FORCE: for every permutation p of {b, …}: cost(a, p, a); keep the minimum</code></pre>
+<p><b>State-space tree:</b> the root is the partial tour (a); each child adds one unvisited city; leaves at depth n − 1 are complete tours. Nodes are explored depth-first, and a node whose lower bound is ≥ the best tour found so far is pruned together with its whole subtree.</p><h2 id="s3"><span class="num">3</span>Program Implementation</h2><p>Complete program (C++17, 184 lines). Compile: <code>g++ -std=c++17 -O2 -o tsp_branch_bound tsp_branch_bound.cpp</code>. Run: <code>./tsp_branch_bound &lt; input.txt</code>, <code>./tsp_branch_bound --test</code>, <code>./tsp_branch_bound --bench</code>.</p><p><a class="btn ghost" href="code/tsp_branch_bound.cpp" download>Download tsp_branch_bound.cpp</a></p><pre><code>// Travelling Salesperson Problem using Branch and Bound (C++17)
+// Lower bound: for every city, (sum of its two cheapest incident edges) / 2,
+// tightened by the edges already fixed on the partial tour (Levitin&#x27;s bound).
+// Validated against brute-force enumeration of all (n-1)! tours.
+// Usage:
+//   ./tsp_branch_bound          read n, then the n x n cost matrix (-1 or 0 off-diagonal = no edge is not allowed; use a large value)
+//   ./tsp_branch_bound --test   run built-in test cases
+//   ./tsp_branch_bound --bench  print CSV: n,bnb_ms,nodes_expanded,brute_ms,tours_checked
+#include &lt;bits/stdc++.h&gt;
+using namespace std;
+const long long INF = LLONG_MAX / 4;
+
+struct Result { long long cost = INF; vector&lt;int&gt; tour; long long nodes = 0, pruned = 0; };
+
+class TSPBranchAndBound {
+    int n; const vector&lt;vector&lt;long long&gt;&gt;&amp; c;
+    vector&lt;long long&gt; min1, min2;          // cheapest and second-cheapest edge at each city
+    Result best; vector&lt;int&gt; path; vector&lt;bool&gt; visited;
+    vector&lt;string&gt;* trace;
+
+    // Lower bound for a partial path (path[0..k-1]) with cost &#x27;pathCost&#x27;.
+    // Each city contributes two edge-ends: fixed path edges where known, otherwise its cheapest edges.
+    // Bound = ceil(sum / 2).
+    long long bound(long long pathCost) const {
+        int k = path.size();
+        long long sum = 2 * pathCost;      // each fixed edge counted from both endpoints
+        if (k == 1) { for (int v = 0; v &lt; n; v++) sum += min1[v] + min2[v]; return (sum + 1) / 2; }
+        // first city: one end fixed, other end still free -&gt; cheapest edge not equal to the fixed one
+        sum += cheapestExcluding(path[0], path[1]);
+        sum += cheapestExcluding(path[k - 1], path[k - 2]);   // last city: same idea
+        for (int v = 0; v &lt; n; v++) if (!visited[v]) sum += min1[v] + min2[v];
+        return (sum + 1) / 2;
+    }
+    long long cheapestExcluding(int v, int used) const {
+        // min1 if that edge isn&#x27;t the one already used, else min2 (approximation that keeps the bound valid)
+        return c[v][used] == min1[v] ? min2[v] : min1[v];
+    }
+    void dfs(long long pathCost) {
+        best.nodes++;
+        int k = path.size(), u = path.back();
+        if (k == n) {                                     // complete tour: close the cycle
+            long long total = pathCost + c[u][path[0]];
+            if (total &lt; best.cost) {
+                best.cost = total; best.tour = path; best.tour.push_back(path[0]);
+                if (trace) trace-&gt;push_back(&quot;new best tour cost &quot; + to_string(total));
+            }
+            return;
+        }
+        for (int v = 0; v &lt; n; v++) {
+            if (visited[v]) continue;
+            visited[v] = true; path.push_back(v);
+            long long lb = bound(pathCost + c[u][v]);
+            string label;
+            if (trace) for (int x : path) label += char(&#x27;a&#x27; + x);
+            if (lb &lt; best.cost) {                         // promising -&gt; branch
+                if (trace) trace-&gt;push_back(&quot;node &quot; + label + &quot;  lb=&quot; + to_string(lb) + &quot;  explore&quot;);
+                dfs(pathCost + c[u][v]);
+            } else {                                      // cannot beat best -&gt; prune
+                best.pruned++;
+                if (trace) trace-&gt;push_back(&quot;node &quot; + label + &quot;  lb=&quot; + to_string(lb) + &quot;  &gt;= best &quot; + to_string(best.cost) + &quot;  PRUNE&quot;);
+            }
+            path.pop_back(); visited[v] = false;
+        }
+    }
+public:
+    TSPBranchAndBound(const vector&lt;vector&lt;long long&gt;&gt;&amp; cost, vector&lt;string&gt;* tr = nullptr)
+        : n(cost.size()), c(cost), min1(n, INF), min2(n, INF), visited(n, false), trace(tr) {
+        for (int v = 0; v &lt; n; v++)
+            for (int w = 0; w &lt; n; w++) if (w != v) {
+                long long e = min(c[v][w], c[w][v]);
+                if (e &lt; min1[v]) { min2[v] = min1[v]; min1[v] = e; }
+                else if (e &lt; min2[v]) min2[v] = e;
+            }
+    }
+    Result solve() {
+        if (n == 0) return best;
+        if (n == 1) { best.cost = 0; best.tour = {0, 0}; return best; }
+        if (n == 2) { best.cost = c[0][1] + c[1][0]; best.tour = {0, 1, 0}; return best; }
+        path = {0}; visited[0] = true;                    // tours start at city 0 (a)
+        if (trace) trace-&gt;push_back(&quot;root a  lb=&quot; + to_string(bound(0)));
+        dfs(0);
+        return best;
+    }
+};
+
+// Exhaustive search: try every permutation of cities 1..n-1.
+Result bruteForceTSP(const vector&lt;vector&lt;long long&gt;&gt;&amp; c) {
+    int n = c.size(); Result r;
+    if (n == 0) return r;
+    if (n == 1) { r.cost = 0; r.tour = {0, 0}; return r; }
+    vector&lt;int&gt; p(n - 1); iota(p.begin(), p.end(), 1);
+    do {
+        long long cost = c[0][p[0]];
+        for (int i = 0; i + 1 &lt; n - 1; i++) cost += c[p[i]][p[i + 1]];
+        cost += c[p.back()][0]; r.nodes++;
+        if (cost &lt; r.cost) { r.cost = cost; r.tour = {0}; r.tour.insert(r.tour.end(), p.begin(), p.end()); r.tour.push_back(0); }
+    } while (next_permutation(p.begin(), p.end()));
+    return r;
+}
+
+long long tourCost(const vector&lt;vector&lt;long long&gt;&gt;&amp; c, const vector&lt;int&gt;&amp; t) {
+    long long s = 0; for (size_t i = 0; i + 1 &lt; t.size(); i++) s += c[t[i]][t[i + 1]]; return s;
+}
+bool isHamiltonianCycle(int n, const vector&lt;int&gt;&amp; t) {
+    if (n == 0) return t.empty();
+    if ((int)t.size() != n + 1 || t.front() != t.back()) return false;
+    vector&lt;int&gt; s(t.begin(), t.end() - 1); sort(s.begin(), s.end());
+    for (int i = 0; i &lt; n; i++) if (s[i] != i) return false;
+    return true;
+}
+
+vector&lt;vector&lt;long long&gt;&gt; randomSymmetric(int n, mt19937&amp; rng) {
+    uniform_int_distribution&lt;int&gt; d(1, 100); vector&lt;vector&lt;long long&gt;&gt; c(n, vector&lt;long long&gt;(n, 0));
+    for (int i = 0; i &lt; n; i++) for (int j = i + 1; j &lt; n; j++) c[i][j] = c[j][i] = d(rng);
+    return c;
+}
+
+int runTests() {
+    int pass = 0, total = 0;
+    auto check = [&amp;](const string&amp; name, const vector&lt;vector&lt;long long&gt;&gt;&amp; c, long long expected = -1) {
+        total++;
+        Result b = TSPBranchAndBound(c).solve(), r = bruteForceTSP(c);
+        int n = c.size();
+        bool ok = b.cost == r.cost &amp;&amp; (expected &lt; 0 || b.cost == expected) &amp;&amp;
+                  (n == 0 || (isHamiltonianCycle(n, b.tour) &amp;&amp; tourCost(c, b.tour) == b.cost));
+        cout &lt;&lt; &quot;Test &quot; &lt;&lt; total &lt;&lt; &quot; [&quot; &lt;&lt; name &lt;&lt; &quot;] B&amp;B=&quot; &lt;&lt; (n ? to_string(b.cost) : &quot;n/a&quot;)
+             &lt;&lt; &quot; brute=&quot; &lt;&lt; (n ? to_string(r.cost) : &quot;n/a&quot;) &lt;&lt; &quot; : &quot; &lt;&lt; (ok ? &quot;PASS&quot; : &quot;FAIL&quot;) &lt;&lt; &quot;\n&quot;;
+        pass += ok;
+    };
+    // Levitin&#x27;s 5-city example (a..e), optimal tour length 16
+    vector&lt;vector&lt;long long&gt;&gt; lev = {{0,3,1,5,8},{3,0,6,7,9},{1,6,0,4,2},{5,7,4,0,3},{8,9,2,3,0}};
+    check(&quot;Levitin 5-city example&quot;, lev, 16);
+    check(&quot;4-city classic&quot;, {{0,10,15,20},{10,0,35,25},{15,35,0,30},{20,25,30,0}}, 80);
+    check(&quot;single city&quot;, {{0}}, 0);
+    check(&quot;two cities&quot;, {{0, 7}, {7, 0}}, 14);
+    check(&quot;three cities&quot;, {{0, 1, 2}, {1, 0, 3}, {2, 3, 0}}, 6);
+    check(&quot;all edges equal&quot;, vector&lt;vector&lt;long long&gt;&gt;(6, vector&lt;long long&gt;(6, 5)), 30);
+    check(&quot;asymmetric 4-city&quot;, {{0,1,9,9},{9,0,1,9},{9,9,0,1},{1,9,9,0}}, 4);
+    mt19937 rng(17); bool ok = true;
+    for (int it = 0; it &lt; 200 &amp;&amp; ok; it++) {
+        auto c = randomSymmetric(3 + it % 7, rng);
+        ok = TSPBranchAndBound(c).solve().cost == bruteForceTSP(c).cost;
+    }
+    total++; cout &lt;&lt; &quot;Test &quot; &lt;&lt; total &lt;&lt; &quot; [200 random graphs n=3..9 vs brute force] : &quot; &lt;&lt; (ok ? &quot;PASS&quot; : &quot;FAIL&quot;) &lt;&lt; &quot;\n&quot;; pass += ok;
+    cout &lt;&lt; pass &lt;&lt; &quot;/&quot; &lt;&lt; total &lt;&lt; &quot; tests passed\n&quot;;
+    return pass == total ? 0 : 1;
+}
+
+void bench() {
+    cout &lt;&lt; &quot;n,bnb_ms,nodes_expanded,nodes_pruned,brute_ms,tours_checked\n&quot;;
+    for (int n = 5; n &lt;= 13; n++) {
+        double tb = 0, tf = 0; long long nodes = 0, pruned = 0, tours = 0; int trials = 3;
+        for (int k = 0; k &lt; trials; k++) {
+            mt19937 rng(100 * n + k); auto c = randomSymmetric(n, rng);
+            auto t0 = chrono::steady_clock::now(); Result b = TSPBranchAndBound(c).solve();
+            auto t1 = chrono::steady_clock::now();
+            tb += chrono::duration&lt;double, milli&gt;(t1 - t0).count(); nodes += b.nodes; pruned += b.pruned;
+            if (n &lt;= 12) {
+                Result r = bruteForceTSP(c); auto t2 = chrono::steady_clock::now();
+                tf += chrono::duration&lt;double, milli&gt;(t2 - t1).count(); tours += r.nodes;
+                if (r.cost != b.cost) { cerr &lt;&lt; &quot;mismatch\n&quot;; exit(1); }
+            }
+        }
+        cout &lt;&lt; n &lt;&lt; &quot;,&quot; &lt;&lt; tb / trials &lt;&lt; &quot;,&quot; &lt;&lt; nodes / trials &lt;&lt; &quot;,&quot; &lt;&lt; pruned / trials &lt;&lt; &quot;,&quot;
+             &lt;&lt; (n &lt;= 12 ? to_string(tf / trials) : string(&quot;-1&quot;)) &lt;&lt; &quot;,&quot; &lt;&lt; (n &lt;= 12 ? tours / trials : -1) &lt;&lt; &quot;\n&quot;;
+    }
+}
+
+int main(int argc, char** argv) {
+    if (argc &gt; 1 &amp;&amp; string(argv[1]) == &quot;--test&quot;) return runTests();
+    if (argc &gt; 1 &amp;&amp; string(argv[1]) == &quot;--bench&quot;) { bench(); return 0; }
+    int n;
+    if (!(cin &gt;&gt; n) || n &lt; 0) { cerr &lt;&lt; &quot;Error: invalid n\n&quot;; return 1; }
+    if (n &gt; 15) { cerr &lt;&lt; &quot;Error: n &gt; 15 is too large for exact search\n&quot;; return 1; }
+    vector&lt;vector&lt;long long&gt;&gt; c(n, vector&lt;long long&gt;(n));
+    for (auto&amp; r : c) for (auto&amp; x : r) if (!(cin &gt;&gt; x) || x &lt; 0) { cerr &lt;&lt; &quot;Error: costs must be non-negative integers\n&quot;; return 1; }
+    vector&lt;string&gt; trace;
+    Result b = TSPBranchAndBound(c, n &lt;= 6 ? &amp;trace : nullptr).solve();
+    if (!trace.empty()) { cout &lt;&lt; &quot;State-space tree (DFS order):\n&quot;; for (auto&amp; t : trace) cout &lt;&lt; &quot;  &quot; &lt;&lt; t &lt;&lt; &quot;\n&quot;; }
+    if (n == 0) { cout &lt;&lt; &quot;No cities.\n&quot;; return 0; }
+    cout &lt;&lt; &quot;Optimal tour: &quot;; for (size_t i = 0; i &lt; b.tour.size(); i++) cout &lt;&lt; (i ? &quot; -&gt; &quot; : &quot;&quot;) &lt;&lt; char(&#x27;a&#x27; + b.tour[i]);
+    cout &lt;&lt; &quot;\nOptimal cost: &quot; &lt;&lt; b.cost &lt;&lt; &quot;\nNodes generated: &quot; &lt;&lt; b.nodes &lt;&lt; &quot;, pruned: &quot; &lt;&lt; b.pruned &lt;&lt; &quot;\n&quot;;
+    if (n &lt;= 10) cout &lt;&lt; &quot;Brute-force check: &quot; &lt;&lt; (bruteForceTSP(c).cost == b.cost ? &quot;same optimal cost&quot; : &quot;MISMATCH&quot;) &lt;&lt; &quot;\n&quot;;
+}
+</code></pre><h2 id="s4"><span class="num">4</span>Sample Input and Output</h2><h3>Input (tsp_branch_bound.txt)</h3><pre><code>5
+0 3 1 5 8
+3 0 6 7 9
+1 6 0 4 2
+5 7 4 0 3
+8 9 2 3 0
+</code></pre><h3>Output (produced by the program)</h3><pre><code>State-space tree (DFS order):
+  root a  lb=14
+  node ab  lb=14  explore
+  node abc  lb=16  explore
+  node abcd  lb=18  explore
+  node abcde  lb=18  explore
+  new best tour cost 24
+  node abce  lb=17  explore
+  node abced  lb=17  explore
+  new best tour cost 19
+  node abd  lb=16  explore
+  node abdc  lb=18  explore
+  node abdce  lb=18  explore
+  node abde  lb=16  explore
+  node abdec  lb=16  explore
+  new best tour cost 16
+  node abe  lb=19  &gt;= best 16  PRUNE
+  node ac  lb=14  explore
+  node acb  lb=16  &gt;= best 16  PRUNE
+  node acd  lb=15  explore
+  node acdb  lb=18  &gt;= best 16  PRUNE
+  node acde  lb=15  explore
+  node acdeb  lb=20  &gt;= best 16  PRUNE
+  node ace  lb=14  explore
+  node aceb  lb=19  &gt;= best 16  PRUNE
+  node aced  lb=14  explore
+  node acedb  lb=16  &gt;= best 16  PRUNE
+  node ad  lb=16  &gt;= best 16  PRUNE
+  node ae  lb=19  &gt;= best 16  PRUNE
+Optimal tour: a -&gt; b -&gt; d -&gt; e -&gt; c -&gt; a
+Optimal cost: 16
+Nodes generated: 17, pruned: 8
+Brute-force check: same optimal cost
+</code></pre><h2 id="s5"><span class="num">5</span>Dry Run / Execution Trace</h2><p>Levitin's 5-city example (cities a–e): ab = 3, ac = 1, ad = 5, ae = 8, bc = 6, bd = 7, be = 9, cd = 4, ce = 2, de = 3.<br>
+Two cheapest edges: a: 1 + 3, b: 3 + 6, c: 1 + 2, d: 3 + 4, e: 2 + 3 → root bound ⌈28/2⌉ = 14.</p>
+<table><tr><th>#</th><th>Node</th><th>lb</th><th>Best so far</th><th>Decision</th></tr>
+<tr><td>1</td><td>ab</td><td>14</td><td>∞</td><td>explore</td></tr>
+<tr><td>2</td><td>abc → abcd → abcde</td><td>16, 18, 18</td><td>∞</td><td>tour cost 3+6+4+3+8 = 24 → best = 24</td></tr>
+<tr><td>3</td><td>abce → abced</td><td>17, 17</td><td>24</td><td>tour 3+6+2+3+5 = 19 → best = 19</td></tr>
+<tr><td>4</td><td>abd → abdc → abdce</td><td>16, 18, 18</td><td>19</td><td>tour 24, no improvement</td></tr>
+<tr><td>5</td><td>abde → abdec</td><td>16, 16</td><td>19</td><td>tour 3+7+3+2+1 = <b>16</b> → best = 16</td></tr>
+<tr><td>6</td><td>abe</td><td>19</td><td>16</td><td>19 ≥ 16 → <b>prune</b></td></tr>
+<tr><td>7</td><td>ac</td><td>14</td><td>16</td><td>explore</td></tr>
+<tr><td>8</td><td>acb</td><td>16</td><td>16</td><td>prune</td></tr>
+<tr><td>9</td><td>acd → acdb (18) pruned; acde (15) → acdeb (20) pruned</td><td>15</td><td>16</td><td>explore, children pruned</td></tr>
+<tr><td>10</td><td>ace → aceb (19) pruned; aced (14) → acedb (16) pruned</td><td>14</td><td>16</td><td>explore, children pruned</td></tr>
+<tr><td>11</td><td>ad, ae</td><td>16, 19</td><td>16</td><td>prune both</td></tr></table>
+<p><b>Optimal tour a → b → d → e → c → a, cost 16</b> (brute force over all 24 tours agrees). 17 nodes generated, 8 pruned.</p><figure><img src="diagrams/tsp_state_space_tree.png" alt="Execution diagram — TSP using Branch and Bound"><figcaption>Execution diagram — TSP using Branch and Bound</figcaption></figure><h2 id="s6"><span class="num">6</span>Test Cases</h2><p>Each test compares the program against an independent reference (conventional product, STL, brute force or std::set). "Actual output" is copied from the real run of <code>./tsp_branch_bound --test</code>.</p><table><tr><th>#</th><th>Type</th><th>Input</th><th>Expected output</th><th>Actual output</th><th>Result</th></tr><tr><td>1</td><td>Normal</td><td>Levitin 5-city matrix</td><td>cost 16</td><td>B&amp;B=16 brute=16</td><td><span class="pill pass">PASS</span></td></tr><tr><td>2</td><td>Normal</td><td>4-city classic (10,15,20,35,25,30)</td><td>cost 80</td><td>B&amp;B=80 brute=80</td><td><span class="pill pass">PASS</span></td></tr><tr><td>3</td><td>Boundary</td><td>n = 1</td><td>cost 0, tour a → a</td><td>B&amp;B=0 brute=0</td><td><span class="pill pass">PASS</span></td></tr><tr><td>4</td><td>Boundary</td><td>n = 2, edge 7</td><td>cost 14</td><td>B&amp;B=14 brute=14</td><td><span class="pill pass">PASS</span></td></tr><tr><td>5</td><td>Boundary</td><td>n = 3</td><td>cost 6 (only one tour up to direction)</td><td>B&amp;B=6 brute=6</td><td><span class="pill pass">PASS</span></td></tr><tr><td>6</td><td>Special (all equal)</td><td>6 cities, every edge 5</td><td>cost 30</td><td>B&amp;B=30 brute=30</td><td><span class="pill pass">PASS</span></td></tr><tr><td>7</td><td>Special (asymmetric)</td><td>4-city one-way cheap cycle</td><td>cost 4</td><td>B&amp;B=4 brute=4</td><td><span class="pill pass">PASS</span></td></tr><tr><td>8</td><td>Stress</td><td>200 random graphs, n = 3..9</td><td>B&amp;B cost = brute-force cost each time</td><td>all runs matched the reference</td><td><span class="pill pass">PASS</span></td></tr></table><p><b>Summary from the program:</b> 8/8 tests passed</p><h2 id="s7"><span class="num">7</span>Time Complexity</h2><table><tr><th>Method</th><th>Best</th><th>Average</th><th>Worst</th></tr>
+<tr><td>Brute force</td><td colspan="3">Θ(n!) — always examines all (n−1)! tours, Θ(n) each</td></tr>
+<tr><td>Branch and Bound</td><td>≈ O(n² · n) — the first dive finds the optimum and the bound prunes every other child of the root path</td><td>much smaller than (n−1)! in practice (depends on the data and the bound)</td><td>O(n! · n) — if bounds never reach the best cost, nothing is pruned</td></tr></table>
+<p>Each node costs O(n) to compute its bound (sum over unvisited cities), and a node has at most n − k children at depth k. TSP is NP-hard, so no known algorithm avoids exponential worst-case time; Branch and Bound improves the typical case, not the worst case.</p><h2 id="s8"><span class="num">8</span>Space Complexity</h2><p>Depth-first Branch and Bound keeps only the current path, the visited[] array and the best tour: <b>Θ(n)</b> auxiliary space (recursion depth n), plus the Θ(n²) cost matrix and the Θ(n) min1/min2 arrays. A best-first (priority-queue) version can need exponential space to store live nodes. Brute force needs Θ(n) for the current permutation.</p><h2 id="s9"><span class="num">9</span>Performance Observation</h2><h3>Benchmarking methodology</h3><p>For each n = 5 … 13, three random symmetric cost matrices (edge weights 1–100, fixed seeds) were solved by Branch and Bound and (for n ≤ 12) by brute force over all (n−1)! tours; the optimal costs were checked to be equal. The table reports the <b>mean of the 3 graphs</b>: time, nodes generated and nodes pruned for Branch and Bound, and time and tours checked for brute force. Timing: <code>std::chrono::steady_clock</code>, <code>./tsp_branch_bound --bench</code>, g++ -O2, Intel Xeon 2.10 GHz.</p><h3>Observation table (measured)</h3><table><tr><th>n</th><th>bnb ms</th><th>nodes expanded</th><th>nodes pruned</th><th>brute ms</th><th>tours checked</th></tr><tr><td>5</td><td>0.005</td><td>30</td><td>11</td><td>0.002</td><td>24</td></tr><tr><td>6</td><td>0.008</td><td>48</td><td>29</td><td>0.001</td><td>120</td></tr><tr><td>7</td><td>0.023</td><td>164</td><td>166</td><td>0.008</td><td>720</td></tr><tr><td>8</td><td>0.042</td><td>233</td><td>348</td><td>0.039</td><td>5,040</td></tr><tr><td>9</td><td>0.124</td><td>850</td><td>1,177</td><td>0.320</td><td>40,320</td></tr><tr><td>10</td><td>0.572</td><td>3,283</td><td>6,378</td><td>2.696</td><td>362,880</td></tr><tr><td>11</td><td>1.325</td><td>5,851</td><td>14,244</td><td>29.932</td><td>3,628,800</td></tr><tr><td>12</td><td>2.592</td><td>12,893</td><td>31,207</td><td>334.9</td><td>39,916,800</td></tr><tr><td>13</td><td>31.336</td><td>131,915</td><td>379,008</td><td>— (not run)</td><td>— (not run)</td></tr></table><p class="muted">Times in milliseconds. Raw data: tsp_branch_bound_benchmark.csv</p><figure><img src="graphs/tsp_branch_bound_performance.png" alt="Running time vs input size — TSP using Branch and Bound (measured)"><figcaption>Running time vs input size — TSP using Branch and Bound (measured)</figcaption></figure><h3>Observations</h3><ul><li><b>Brute force grows factorially:</b> each extra city multiplied its time by about n − 1 (n = 11: 30 ms, n = 12: 335 ms, 39.9 million tours). n = 13 would take about 4 s and n = 15 about 12 minutes.</li>
+<li><b>Branch and Bound was 130× faster at n = 12</b> (2.6 ms vs 335 ms), generating about 12,900 nodes instead of checking 39.9 million tours — it generated fewer nodes than 0.1% of the tours brute force checked.</li>
+<li>Branch and Bound is still exponential: its time grew about 1.5–12× per extra city, with large variation between graphs (n = 13 averaged 31 ms because one of the three graphs needed many more nodes). The effectiveness depends on how quickly a good tour is found and how tight the lower bound is.</li>
+<li>For tiny n (5–8) brute force was as fast or faster — the bound computation costs more than simply enumerating a few hundred tours.</li></ul><h2 id="s10"><span class="num">10</span>Comparison with Alternative Approach</h2><table><tr><th>Algorithm</th><th>Approach</th><th>Time complexity</th><th>Space complexity</th><th>Advantages</th><th>Limitations</th></tr><tr><td>Brute force (exhaustive search)</td><td>Enumerate all (n−1)! tours</td><td>Θ(n!)</td><td>Θ(n)</td><td>Simple; certainly optimal; good for n ≤ 8</td><td>Useless beyond n ≈ 12</td></tr><tr><td>Branch and Bound (this lab)</td><td>DFS of state-space tree + lower bound pruning</td><td>O(n!) worst; 130× faster at n = 12 here</td><td>Θ(n)</td><td>Exact; examined &lt; 0.1% as many nodes as brute-force tours at n = 12</td><td>Still exponential; performance depends on bound and data</td></tr><tr><td>Dynamic programming (Held–Karp)</td><td>Best path over subsets</td><td>Θ(n²·2ⁿ)</td><td>Θ(n·2ⁿ)</td><td>Best guaranteed exact bound</td><td>Exponential memory</td></tr><tr><td>Nearest neighbour / 2-opt / Christofides</td><td>Heuristic / approximation</td><td>O(n²) – O(n³)</td><td>O(n) – O(n²)</td><td>Fast for thousands of cities; Christofides ≤ 1.5 × optimal (metric)</td><td>Not guaranteed optimal</td></tr></table><h2 id="s11"><span class="num">11</span>Conclusion</h2><p>I solved the Travelling Salesperson Problem exactly with Branch and Bound, using Levitin's lower bound (half the sum of the two cheapest edges per city, adjusted for edges already fixed on the partial tour), keeping the best tour found so far and pruning every node whose bound could not beat it. The program reproduced the textbook result for the 5-city example (tour a-b-d-e-c-a, cost 16, 8 of 17 nodes pruned) and matched brute force on all 8 tests, including 200 random graphs. Experiments showed that at n = 12 pruning left fewer than 0.1% as many nodes as brute force had tours to check (130 times faster), yet the growth remains exponential — exactly what we expect for an NP-hard problem.</p><div class="related"><a class="btn ghost" href="lab.html">← Laboratory Hub</a><a class="btn" href="theory-tsp.html">Related theory →</a><a class="btn ghost" href="references.html">References</a></div></main>
+<footer><div class="in"><span>Design and Analysis of Algorithms · Semester III · <span class="placeholder">RollNo_Name</span></span><span><a href="index.html">Home</a> · <a href="theory.html">Theory</a> · <a href="lab.html">Laboratory</a> · <a href="references.html">References</a></span></div></footer>
+</body></html>

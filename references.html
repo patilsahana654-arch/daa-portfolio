@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>References — DAA Portfolio</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap');
+:root{--bg:#FAF8F3;--mist:#EFEBFA;--lav:#E3DCF7;--powder:#DCE9F6;--peri:#9AA5E0;--violet:#4F4393;--text:#26233A;--muted:#6B6683}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Lato,'Segoe UI',Arial,sans-serif}
+a{color:var(--violet);text-decoration-color:var(--peri);text-underline-offset:3px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.95);border-bottom:1px solid var(--lav)}
+header.top .in{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+header.top .brand{font:700 18px 'Playfair Display',Georgia,serif;color:var(--violet);text-decoration:none;margin-right:auto}
+header.top nav a{text-decoration:none;font-weight:700;font-size:14px;color:var(--text);padding:6px 10px;border-radius:8px}
+header.top nav a.on,header.top nav a:hover{background:var(--lav);color:var(--violet)}
+.hero{background:linear-gradient(135deg,var(--mist) 0%,var(--lav) 55%,var(--powder) 100%);border-bottom:1px solid var(--lav)}
+.hero .in{max-width:1080px;margin:0 auto;padding:44px 24px 36px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px}.crumb a{color:var(--muted)}
+h1{font:700 40px/1.15 'Playfair Display',Georgia,serif;margin:0 0 10px;color:var(--text)}
+.hero p.lead{font-size:18px;max-width:760px;margin:0;color:#3d3955}
+main{max-width:1080px;margin:0 auto;padding:28px 24px 64px}
+h2{font:700 26px/1.25 'Playfair Display',Georgia,serif;color:var(--violet);margin:42px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--lav)}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--violet);color:#fff;font:700 16px/1 Lato,sans-serif;margin-right:10px;vertical-align:4px}
+h2{scroll-margin-top:70px}
+h3{font:700 19px 'Playfair Display',Georgia,serif;margin:24px 0 8px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:14.5px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--lav)}
+th{background:var(--violet);color:#fff;text-align:left;padding:9px 12px;font-weight:700}
+td{padding:8px 12px;border-top:1px solid var(--mist);vertical-align:top}
+tr:nth-child(even) td{background:#FCFBFF}
+pre{background:#1F1C33;color:#ECE8FF;border-radius:12px;padding:18px 20px;overflow:auto;font:13.5px/1.55 'Roboto Mono',Consolas,monospace;margin:14px 0}
+code{font-family:'Roboto Mono',Consolas,monospace;font-size:.92em}
+p code,li code,td code{background:var(--mist);padding:1px 6px;border-radius:5px;color:var(--violet)}
+.formula{background:var(--powder);border-left:4px solid var(--violet);padding:12px 18px;border-radius:8px;margin:14px 0;font:15px 'Roboto Mono',Consolas,monospace}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:18px 0}
+.card{display:block;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:18px 18px 16px;text-decoration:none;color:var(--text);transition:.15s}
+.card:hover{border-color:var(--peri);box-shadow:0 6px 18px rgba(79,67,147,.12);transform:translateY(-2px)}
+.card .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--peri)}
+.card .t{font:700 19px/1.25 'Playfair Display',Georgia,serif;margin:4px 0 6px;color:var(--violet)}
+.card .d{font-size:14px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pass{background:#D7EFE7;color:#22695A}.fail{background:#F6D5D4;color:#9A2F2C}
+figure{margin:18px 0;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:10px}
+figure img{width:100%;display:block;border-radius:8px}
+figcaption{font-size:13px;color:var(--muted);padding:6px 6px 2px}
+.toc{background:var(--mist);border-radius:14px;padding:14px 20px;margin:6px 0 8px;font-size:14.5px}
+.toc ol{margin:6px 0 0;columns:2;padding-left:20px}
+.related{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-block;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px}
+.btn.ghost{background:#fff;color:var(--violet);border:1px solid var(--peri)}
+footer{border-top:1px solid var(--lav);color:var(--muted);font-size:13px}
+footer .in{max-width:1080px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.placeholder{background:#FFF4D6;border:1px dashed #C9822B;color:#7A4D12;padding:1px 8px;border-radius:6px;font-weight:700}
+</style></head><body>
+<header class="top"><div class="in"><a class="brand" href="index.html">RollNo_Name · DAA Portfolio</a><nav><a href="index.html" class="">Home</a><a href="theory.html" class="">Theory</a><a href="lab.html" class="">Laboratory</a><a href="references.html" class="on">References</a></nav></div></header>
+<section class="hero"><div class="in"><div class="crumb"><a href="index.html">Home</a> / References</div><h1>References</h1><p class="lead">Books, papers and documentation used to prepare this portfolio.</p></div></section>
+<main>
+<h2>Textbooks</h2><ol>
+<li>T. H. Cormen, C. E. Leiserson, R. L. Rivest, C. Stein, <i>Introduction to Algorithms</i>, 4th ed., MIT Press, 2022 — Ch. 4 (divide-and-conquer, Master Theorem, Strassen), Ch. 20 (DFS, topological sort), Ch. 32 (string matching).</li>
+<li>A. Levitin, <i>Introduction to the Design and Analysis of Algorithms</i>, 3rd ed., Pearson, 2012 — Ch. 4 (generating combinatorial objects, topological sorting), Ch. 7 (Horspool and Boyer–Moore), Ch. 12 (Branch and Bound, TSP lower bound and 5-city example).</li>
+<li>E. Horowitz, S. Sahni, S. Rajasekaran, <i>Fundamentals of Computer Algorithms</i>, 2nd ed., Universities Press, 2008 — Strassen, Branch and Bound.</li>
+<li>J. Kleinberg, É. Tardos, <i>Algorithm Design</i>, Pearson, 2005 — recurrences, NP-completeness of TSP.</li>
+<li>D. E. Knuth, <i>The Art of Computer Programming, Vol. 4A: Combinatorial Algorithms, Part 1</i>, Addison-Wesley, 2011 — generating permutations, combinations and subsets.</li></ol>
+<h2>Original papers</h2><ol>
+<li>V. Strassen, "Gaussian elimination is not optimal", <i>Numerische Mathematik</i> 13, 354–356, 1969.</li>
+<li>W. Pugh, "Skip lists: a probabilistic alternative to balanced trees", <i>Communications of the ACM</i> 33(6), 668–676, 1990.</li>
+<li>R. S. Boyer, J. S. Moore, "A fast string searching algorithm", <i>Communications of the ACM</i> 20(10), 762–772, 1977.</li>
+<li>A. B. Kahn, "Topological sorting of large networks", <i>Communications of the ACM</i> 5(11), 558–562, 1962.</li>
+<li>J. D. C. Little, K. G. Murty, D. W. Sweeney, C. Karel, "An algorithm for the traveling salesman problem", <i>Operations Research</i> 11(6), 972–989, 1963.</li></ol>
+<h2>Documentation</h2><ol>
+<li>cppreference.com — <a href="https://en.cppreference.com/w/cpp/chrono/steady_clock">std::chrono::steady_clock</a>, <a href="https://en.cppreference.com/w/cpp/algorithm/next_permutation">std::next_permutation</a>, <a href="https://en.cppreference.com/w/cpp/container/set">std::set</a>, <a href="https://en.cppreference.com/w/cpp/numeric/random">&lt;random&gt;</a>.</li>
+<li>GCC 13 documentation — <a href="https://gcc.gnu.org/onlinedocs/gcc-13.3.0/gcc/">Using the GNU Compiler Collection</a> (optimisation options -O2).</li>
+<li>Matplotlib documentation — <a href="https://matplotlib.org/stable/">matplotlib.org</a> (used to draw the graphs and diagrams from the measured CSV data).</li></ol>
+<h2>Course material</h2><ol><li><span class="placeholder">[Course name, instructor, lecture notes / course site link]</span> — Self-Learning Submission Guidelines, Algorithms Laboratory/Theory, Semester III.</li></ol>
+<div class="related"><a class="btn ghost" href="index.html">← Home</a><a class="btn" href="theory.html">Theory</a><a class="btn" href="lab.html">Laboratory</a></div></main>
+<footer><div class="in"><span>Design and Analysis of Algorithms · Semester III · <span class="placeholder">RollNo_Name</span></span><span><a href="index.html">Home</a> · <a href="theory.html">Theory</a> · <a href="lab.html">Laboratory</a> · <a href="references.html">References</a></span></div></footer>
+</body></html>

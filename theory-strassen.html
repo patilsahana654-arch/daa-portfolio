@@ -1,0 +1,105 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Strassen&#x27;s Matrix Multiplication — DAA Portfolio</title><style>
+@import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Playfair+Display:wght@600;700&family=Roboto+Mono:wght@400;500&display=swap');
+:root{--bg:#FAF8F3;--mist:#EFEBFA;--lav:#E3DCF7;--powder:#DCE9F6;--peri:#9AA5E0;--violet:#4F4393;--text:#26233A;--muted:#6B6683}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 Lato,'Segoe UI',Arial,sans-serif}
+a{color:var(--violet);text-decoration-color:var(--peri);text-underline-offset:3px}
+header.top{position:sticky;top:0;z-index:5;background:rgba(250,248,243,.95);border-bottom:1px solid var(--lav)}
+header.top .in{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+header.top .brand{font:700 18px 'Playfair Display',Georgia,serif;color:var(--violet);text-decoration:none;margin-right:auto}
+header.top nav a{text-decoration:none;font-weight:700;font-size:14px;color:var(--text);padding:6px 10px;border-radius:8px}
+header.top nav a.on,header.top nav a:hover{background:var(--lav);color:var(--violet)}
+.hero{background:linear-gradient(135deg,var(--mist) 0%,var(--lav) 55%,var(--powder) 100%);border-bottom:1px solid var(--lav)}
+.hero .in{max-width:1080px;margin:0 auto;padding:44px 24px 36px}
+.crumb{font-size:13px;color:var(--muted);margin-bottom:6px}.crumb a{color:var(--muted)}
+h1{font:700 40px/1.15 'Playfair Display',Georgia,serif;margin:0 0 10px;color:var(--text)}
+.hero p.lead{font-size:18px;max-width:760px;margin:0;color:#3d3955}
+main{max-width:1080px;margin:0 auto;padding:28px 24px 64px}
+h2{font:700 26px/1.25 'Playfair Display',Georgia,serif;color:var(--violet);margin:42px 0 12px;padding-bottom:8px;border-bottom:2px solid var(--lav)}
+h2 .num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--violet);color:#fff;font:700 16px/1 Lato,sans-serif;margin-right:10px;vertical-align:4px}
+h2{scroll-margin-top:70px}
+h3{font:700 19px 'Playfair Display',Georgia,serif;margin:24px 0 8px}
+table{border-collapse:collapse;width:100%;margin:14px 0 18px;font-size:14.5px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--lav)}
+th{background:var(--violet);color:#fff;text-align:left;padding:9px 12px;font-weight:700}
+td{padding:8px 12px;border-top:1px solid var(--mist);vertical-align:top}
+tr:nth-child(even) td{background:#FCFBFF}
+pre{background:#1F1C33;color:#ECE8FF;border-radius:12px;padding:18px 20px;overflow:auto;font:13.5px/1.55 'Roboto Mono',Consolas,monospace;margin:14px 0}
+code{font-family:'Roboto Mono',Consolas,monospace;font-size:.92em}
+p code,li code,td code{background:var(--mist);padding:1px 6px;border-radius:5px;color:var(--violet)}
+.formula{background:var(--powder);border-left:4px solid var(--violet);padding:12px 18px;border-radius:8px;margin:14px 0;font:15px 'Roboto Mono',Consolas,monospace}
+.muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;margin:18px 0}
+.card{display:block;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:18px 18px 16px;text-decoration:none;color:var(--text);transition:.15s}
+.card:hover{border-color:var(--peri);box-shadow:0 6px 18px rgba(79,67,147,.12);transform:translateY(-2px)}
+.card .k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--peri)}
+.card .t{font:700 19px/1.25 'Playfair Display',Georgia,serif;margin:4px 0 6px;color:var(--violet)}
+.card .d{font-size:14px;color:var(--muted)}
+.pill{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:700}
+.pass{background:#D7EFE7;color:#22695A}.fail{background:#F6D5D4;color:#9A2F2C}
+figure{margin:18px 0;background:#fff;border:1px solid var(--lav);border-radius:14px;padding:10px}
+figure img{width:100%;display:block;border-radius:8px}
+figcaption{font-size:13px;color:var(--muted);padding:6px 6px 2px}
+.toc{background:var(--mist);border-radius:14px;padding:14px 20px;margin:6px 0 8px;font-size:14.5px}
+.toc ol{margin:6px 0 0;columns:2;padding-left:20px}
+.related{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-block;background:var(--violet);color:#fff;text-decoration:none;font-weight:700;font-size:14px;padding:9px 16px;border-radius:10px}
+.btn.ghost{background:#fff;color:var(--violet);border:1px solid var(--peri)}
+footer{border-top:1px solid var(--lav);color:var(--muted);font-size:13px}
+footer .in{max-width:1080px;margin:0 auto;padding:18px 24px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.placeholder{background:#FFF4D6;border:1px dashed #C9822B;color:#7A4D12;padding:1px 8px;border-radius:6px;font-weight:700}
+</style></head><body>
+<header class="top"><div class="in"><a class="brand" href="index.html">RollNo_Name · DAA Portfolio</a><nav><a href="index.html" class="">Home</a><a href="theory.html" class="on">Theory</a><a href="lab.html" class="">Laboratory</a><a href="references.html" class="">References</a></nav></div></header>
+<section class="hero"><div class="in"><div class="crumb"><a href="index.html">Home</a> / <a href="theory.html">Theory</a></div><h1>Strassen's Matrix Multiplication</h1></div></section>
+<main><div class="related" style="margin-top:0"><a class="btn ghost" href="theory.html">← Theory Hub</a><a class="btn" href="lab-strassen.html">Related lab: implementation →</a></div><figure><img src="diagrams/strassen_seven_products.png" alt="Diagram — Strassen&#x27;s Matrix Multiplication"><figcaption>Diagram — Strassen's Matrix Multiplication</figcaption></figure>
+<h2>1. Conventional matrix multiplication</h2>
+<p>For n × n matrices A and B, C = A·B is defined by C[i][j] = Σ<sub>k</sub> A[i][k]·B[k][j]. Three nested loops compute n² entries, each needing n multiplications and n − 1 additions: <b>n³ multiplications, Θ(n³) time</b>. A divide-and-conquer version that splits each matrix into four n/2 blocks needs 8 block products: T(n) = 8T(n/2) + Θ(n²) = Θ(n³) — no gain.</p>
+
+<h2>2. Divide-and-conquer approach</h2>
+<p>Strassen (1969) observed that the four blocks of C can be formed from only <b>7</b> products of n/2 × n/2 matrices, at the cost of extra additions and subtractions. Additions cost Θ(n²) while multiplications are recursive, so trading one multiplication for several additions pays off for large n.</p>
+<div class="formula">A = [A11 A12; A21 A22], &nbsp; B = [B11 B12; B21 B22], &nbsp; C = [C11 C12; C21 C22]</div>
+
+<h2>3. The seven multiplication formulas</h2>
+<table>
+<tr><th>Product</th><th>Formula</th></tr>
+<tr><td>M1</td><td>(A11 + A22)(B11 + B22)</td></tr>
+<tr><td>M2</td><td>(A21 + A22) B11</td></tr>
+<tr><td>M3</td><td>A11 (B12 − B22)</td></tr>
+<tr><td>M4</td><td>A22 (B21 − B11)</td></tr>
+<tr><td>M5</td><td>(A11 + A12) B22</td></tr>
+<tr><td>M6</td><td>(A21 − A11)(B11 + B12)</td></tr>
+<tr><td>M7</td><td>(A12 − A22)(B21 + B22)</td></tr>
+</table>
+<div class="formula">C11 = M1 + M4 − M5 + M7 &nbsp;&nbsp; C12 = M3 + M5 &nbsp;&nbsp; C21 = M2 + M4 &nbsp;&nbsp; C22 = M1 − M2 + M3 + M6</div>
+<p>Check of C12: M3 + M5 = A11B12 − A11B22 + A11B22 + A12B22 = A11B12 + A12B22 ✓.</p>
+
+<h2>4. Working procedure</h2>
+<ol>
+<li>If n is small (n = 1, or below a cutoff), multiply directly.</li>
+<li>If n is not a power of two, pad A and B with zeros up to the next power of two (and trim the result afterwards).</li>
+<li>Split A and B into four n/2 × n/2 quadrants.</li>
+<li>Form the 10 sums/differences needed, and compute M1 … M7 recursively.</li>
+<li>Combine M1 … M7 into C11, C12, C21, C22 (8 more additions/subtractions).</li>
+</ol>
+
+<h2>5. Example (2 × 2)</h2>
+<p>A = [1 2; 3 4], B = [5 6; 7 8] (each block is a single number).</p>
+<table>
+<tr><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5</th><th>M6</th><th>M7</th></tr>
+<tr><td>(1+4)(5+8) = 65</td><td>(3+4)·5 = 35</td><td>1·(6−8) = −2</td><td>4·(7−5) = 8</td><td>(1+2)·8 = 24</td><td>(3−1)(5+6) = 22</td><td>(2−4)(7+8) = −30</td></tr>
+</table>
+<p>C11 = 65 + 8 − 24 − 30 = <b>19</b>, C12 = −2 + 24 = <b>22</b>, C21 = 35 + 8 = <b>43</b>, C22 = 65 − 35 − 2 + 22 = <b>50</b>. So C = [19 22; 43 50], which matches 1·5 + 2·7 = 19, etc. This is exactly the output of the lab program.</p>
+
+<h2>6. Complexity derivation</h2>
+<div class="formula">T(n) = 7 T(n/2) + 18 (n/2)² &nbsp;⇒&nbsp; a = 7, b = 2, p = log₂ 7 ≈ 2.807, f(n) = Θ(n²) = O(n<sup>2.807−ε</sup>)</div>
+<p>By <a href="theory-master-theorem.html">Master Theorem</a> Case 1, <b>T(n) = Θ(n<sup>log₂7</sup>) ≈ Θ(n<sup>2.807</sup>)</b>. Counting only multiplications: M(n) = 7M(n/2), M(1) = 1 ⇒ M(n) = 7<sup>log₂ n</sup> = n<sup>2.807</sup>, versus n³ for the conventional method (for n = 1024: about 2.8 × 10⁸ vs 1.07 × 10⁹). Space: the temporary block matrices at each level sum to Θ(n²).</p>
+
+<h2>7. Advantages and limitations</h2>
+<table>
+<tr><th>Advantages</th><th>Limitations</th></tr>
+<tr><td>Asymptotically faster: Θ(n<sup>2.81</sup>) vs Θ(n³).<br>Showed that n³ is not a lower bound, opening the way to faster methods (current best exponent ≈ 2.37).<br>Recursive blocks suit parallel computation.</td>
+<td>Large constant factor (18 additions per level, many temporary matrices) — slower than the conventional method for small n; practical versions switch to conventional multiplication below a cutoff.<br>Extra Θ(n²) memory.<br>Less numerically stable with floating-point data.<br>Needs padding when n is not a power of two.</td></tr>
+</table>
+<div class="related"><a class="btn ghost" href="theory.html">← Theory Hub</a><a class="btn" href="lab-strassen.html">Related lab: implementation →</a><a class="btn ghost" href="references.html">References</a></div></main>
+<footer><div class="in"><span>Design and Analysis of Algorithms · Semester III · <span class="placeholder">RollNo_Name</span></span><span><a href="index.html">Home</a> · <a href="theory.html">Theory</a> · <a href="lab.html">Laboratory</a> · <a href="references.html">References</a></span></div></footer>
+</body></html>
